@@ -70,6 +70,35 @@ def records_for(target, source_id):
 CLUE_CERTAINTY=('certain','probable','uncertain')
 
 
+def select_panel_targets(spec, targets):
+    """Default: only crucial and uncertain words from the quick pass. Opt in for a full pass."""
+    if 'full_four_method_pass' in spec and type(spec['full_four_method_pass']) is not bool:
+        raise ValueError('full_four_method_pass must be true or false.')
+    handoff = spec.get('quick_pass')
+    if handoff is None:
+        return list(targets)
+    if not isinstance(handoff, dict) or set(handoff) - {'crucial', 'uncertain'}:
+        raise ValueError('quick_pass accepts only crucial and uncertain lists of region IDs.')
+    known = {t['region_id'] for t in targets}
+    flagged = set()
+    for key in ('crucial', 'uncertain'):
+        if key not in handoff:
+            continue
+        ids = handoff[key]
+        if not isinstance(ids, list) or any(not isinstance(i, str) or not i.strip() for i in ids):
+            raise ValueError('quick_pass '+key+' must be a list of region IDs.')
+        for region_id in ids:
+            if region_id not in known:
+                raise ValueError('quick_pass lists unknown region '+region_id+'.')
+            flagged.add(region_id)
+    if spec.get('full_four_method_pass'):
+        return list(targets)
+    selected = [t for t in targets if t['region_id'] in flagged]
+    if not selected:
+        raise ValueError('By default the panel only includes crucial and uncertain words from the quick pass; none were listed. Set full_four_method_pass to true for an entry or batch.')
+    return selected
+
+
 def build(spec, base, out):
     """Prepare usable visual inputs with page-qualified provenance; no model execution."""
     if not isinstance(spec,dict):raise ValueError('Build input must be an object.')
@@ -83,6 +112,7 @@ def build(spec, base, out):
     targets = spec.get('targets', [])
     if not isinstance(targets,list) or not targets or any(not isinstance(t,dict) for t in targets) or any(not isinstance(t.get('region_id'),str) or not t['region_id'].strip() for t in targets) or len({t['region_id'] for t in targets}) != len(targets):
         raise ValueError('Supply nonempty targets with unique region IDs.')
+    targets = select_panel_targets(spec, targets)
     round_number = spec.get('round', 1)
     if not isinstance(round_number, int) or isinstance(round_number, bool) or round_number < 1:
         raise ValueError('round must be a positive integer')
