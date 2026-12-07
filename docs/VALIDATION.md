@@ -43,6 +43,10 @@ Haiku 4.5 ($1 input, $5 output) costs about half. `--runs 1` cuts any line to a 
 
 # Validation history
 
+## New-person bootstrap skill
+
+All 28 skill entrypoints passed frontmatter validation. `python validate_package.py` and the repository tests, including the skill-flow diagram check and `tests/check_new_person_bootstrap.py`, were run on this change. The new skill is the opening search pass for one newly added person; country portals stay in its Portugal reference. No real family data was used.
+
 ## Version 1.1: progressive transcription
 
 All 27 skill entrypoints passed frontmatter validation; new UI metadata, local Markdown links and Python syntax were checked. All 20 existing helper tests and 21 new document-ledger tests passed. New checks cover a 250-page backlog, registration/hash identity, extraction-versus-reading separation, partial pages, atomic concurrent reservations, fitting work to an allowance, immutable allowance IDs, crashes held as running work, missing artifacts, failed-page accounting, unknown usage, overruns, double completion, source-version changes, reread history, review flags, retry limits, historical imports, cancellation, bounds and CLI output.
