@@ -136,6 +136,6 @@ Reuse the skill's core variant rules, and add these Portuguese habits when build
 - ph/f and flourishes on h (Phellana for Helena), th/t (Thereza for Teresa), y/i (Ygnacio for Inácio), z/s (Joze for José), and ç/ss.
 - Doubled letters are common in older spellings (Hellena, Anna, Mattos).
 - Particles come and go: de, da, do, d', e. Search with and without them.
-- Women's names may use a first name plus a devotional name (da Conceição, de Jesus) or a place name; the surname may be missing or a feminine form (Coelha for Coelho).
+- Women's names may use a first name plus a devotional name or a place name; the surname may be missing, or it may appear in a feminine form of a masculine surname.
 - Period abbreviations: Ma (Maria), Ant.o (António), Joaq.m (Joaquim), Fran.co (Francisco), Mel (Manuel).
-- Accent-free OCR forms (Conceicao, Jose, Antonio) and historical pairs such as baptismo/batismo. Do not silently replace the name as read on the card.
+- Accent-free OCR forms of accented given names, and historical pairs such as baptismo/batismo. Do not silently replace the name as read on the card.
