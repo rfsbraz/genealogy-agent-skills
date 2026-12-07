@@ -21,8 +21,9 @@ flowchart TD
     CI --> OD["origin-source-discovery"]
     LR --> OD
     OD --> RD["repository-discovery"]
-    RD --> PL["research-planner"]
-    CI --> PL
+    CI --> NP["new-person-bootstrap: first search pass"]
+    RD --> NP
+    NP --> PL["research-planner"]
 
     PL --> SD["source-discovery"]
     SD --> RA["record-acquisition"]

@@ -1,7 +1,7 @@
 {
   "suite": "genealogy-agent-skills",
   "version": "2.1.1",
-  "skill_count": 27,
+  "skill_count": 28,
   "reused_unchanged": [],
   "runtime": "Python 3.10+; local helpers only. Models, quotas and timers supplied by host.",
   "files": {
@@ -302,8 +302,8 @@
       "bytes": 313
     },
     "skills/genealogy-mode/SKILL.md": {
-      "sha256": "ff10ac67d185a43be0969e7f3ede84ec1a46a83b8e8e856cf3a744522a98704d",
-      "bytes": 8640
+      "sha256": "d31789765ba36392011f78e3e6cf5074556ff5c5fbee68131e78695c0b6cc721",
+      "bytes": 8887
     },
     "skills/genealogy-mode/agents/openai.yaml": {
       "sha256": "b46c1a877e44534da923c68567a59b059faef607978d43c062fe7869a341e1c0",
@@ -358,8 +358,8 @@
       "bytes": 6804
     },
     "skills/genealogy-mode/references/skill-routing.md": {
-      "sha256": "4d8f9238d52e9449609e01335c8876e4e22e1a9ee27501551886cb6e8903e8bb",
-      "bytes": 3470
+      "sha256": "7b68c977f64e65174221d21d6d3f4822d4e7ecc46894fcc058ad04069c33ac91",
+      "bytes": 3569
     },
     "skills/genealogy-mode/references/sources.md": {
       "sha256": "76dfedd2ec36d750cc4e61b0e1bfa7fdcd54c03e4fe9b0e3a9767eadf81dad5a",
@@ -416,6 +416,18 @@
     "skills/genealogy-narrative/scripts/story_tools.py": {
       "sha256": "ca4c2a22e65abee29feea8918ed2e0422c9fb0d902b0a475c6acc97a9dbc41e8",
       "bytes": 10979
+    },
+    "skills/genealogy-new-person-bootstrap/SKILL.md": {
+      "sha256": "f381a83a10fd8c5411418510856d06beda28bc519c1725d0a5570c0f1a763ecd",
+      "bytes": 9029
+    },
+    "skills/genealogy-new-person-bootstrap/agents/openai.yaml": {
+      "sha256": "ae16b81323c6e171a74dd39fb260dfce1b83ab6df9ffcb5cf8a7bd9debbf8b1c",
+      "bytes": 322
+    },
+    "skills/genealogy-new-person-bootstrap/references/portugal.md": {
+      "sha256": "c81ee63a913fd5d13638107d17636de1d99b7d57bd0f9f3f05acad9af567c402",
+      "bytes": 7168
     },
     "skills/genealogy-oral-history/SKILL.md": {
       "sha256": "64d6d14236ca0182b3de2c1a53eda8fbb773256dc6637e605a4578cd804c7cc5",
@@ -694,8 +706,8 @@
       "bytes": 2359
     },
     "tests/check_bundles.py": {
-      "sha256": "48c40547e51594286b1cfa7c7210a4c90ed2459c27fd5cd36ece15f2d136d25c",
-      "bytes": 5431
+      "sha256": "9fd7088690b8b9fd8d21b2be64de52f5838a9a6081c98a1a294b58b92bc8fd01",
+      "bytes": 5561
     },
     "tests/check_commands.py": {
       "sha256": "dc56ab91c81ff4ddf7ac4774a52b80bc22445d3d6d2c203cc8781314cbc8b8d0",
@@ -734,8 +746,8 @@
       "bytes": 13597
     },
     "tests/check_helpers.py": {
-      "sha256": "1150f8de923a9d2acd9410a33f29c133535006e0bee120932ca304a82ef0318b",
-      "bytes": 7878
+      "sha256": "f663c766556ee360a09d9b1a2eb8a59b433ad314d0722be8b80e04481abdccd7",
+      "bytes": 7963
     },
     "tests/check_host_adapter.py": {
       "sha256": "9868d06dfedfaadce40ce418ca4bd58905339a7a9ff1d02a8db6b44f6a1ab491",
@@ -746,8 +758,8 @@
       "bytes": 5074
     },
     "tests/check_install_docs.py": {
-      "sha256": "8dd39e720ede654378e0f9c513853c9f2a6801faf7e0f7d7c3d74de7a7db5019",
-      "bytes": 1342
+      "sha256": "658def3d3d51d72cb5608797ada464778a0c66d0a0ad46158684ed0b8a89ede9",
+      "bytes": 1412
     },
     "tests/check_install_smoke.py": {
       "sha256": "3a9c1997caa8b7b5dfe90c5cbb5518e224da8457244299d29e2f3c8e589caa93",
@@ -756,6 +768,10 @@
     "tests/check_interview_narrative.py": {
       "sha256": "15a3b070138d10f51b482e7006cae8e4a1596b0869d3c21e8ca8e4cd8cb99591",
       "bytes": 9984
+    },
+    "tests/check_new_person_bootstrap.py": {
+      "sha256": "6e107f23321a6de25912d6b920d19239d3f6bae53bc75ab17416d74c071d65a4",
+      "bytes": 4865
     },
     "tests/check_packaging.py": {
       "sha256": "b9e5f50979962c3dd8b6fe69cc829e74cbc3e4e18dc806c7af815fc92647fe67",
