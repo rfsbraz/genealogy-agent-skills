@@ -32,13 +32,13 @@ A newly added person; whatever is already known about them; the active question;
     5. **Printed genealogies.** Search surname plus place, and any compiled works for the locality. Stop after those checks. Cite the compilation as a guide, not as the underlying record.
     6. **Encyclopedias.** Search surname plus place in general and local encyclopedias. Stop after that search. A notable person from the same place with the same surname is a kin lead, not a match.
     7. **User trees** as leads only. Check major collaborative trees once. Stop after that pass. Never treat a user tree as a source; log unsourced claims as leads.
-    8. **Military.** For men on the card, search the expected service-age window in the relevant service's archives or indexes. Stop after that window, or after handing an unknown custodian to repository-discovery. Skip this type when the person would not have been of service age, and log that.
+    8. **Military.** Search the expected service-age window in the relevant service's archives or indexes when the card gives a service clue or the person would have been eligible to serve. Stop after that window, or after handing an unknown custodian to repository-discovery. Skip this type when there is no service clue and the person would not have been of service age, and log that. Do not skip solely because of sex.
     9. **Emigration.** Search passports, departures or arrivals for the card's place and migration window. Stop after that window. Skip this type when there is no migration clue, and log that.
     10. **Cemeteries.** Search the burial place on the card and any cemetery or obituary indexes for that place. Stop after that place. A same-name burial elsewhere is a lead only with a place or date link.
     11. **Gazetteers.** Confirm the card's place against same-name localities and note historical jurisdictions. Stop once the place is distinguished and the jurisdictions are recorded. This confirms the place; it is not a person search.
 
 5. Match rule: a hit is a match only when dates and places both line up with the card (a relative's name is useful supporting context, not a substitute). Everything else is a logged lead: say why it might fit and what would prove it. A namesake in another place is not a lead unless something else links it. Do not add a person to the tree, or treat a fact as established, on a lead alone.
-6. Record every source tried, including "nothing found". For each entry note the source type, the actual catalogue or work, the query or volume, the date consulted, the outcome (match, lead, nothing found, inaccessible) and a citation when something was seen. Transcribe literally; mark uncertain readings [?] and inferences as inferences.
+6. Record every source tried, including "nothing found". For each entry note the source type, the actual catalogue or work, the query or volume, the date consulted, and the case-ledger outcome (`found`, `no_match`, `partial`, `inaccessible`, `technical_failure` or `not_attempted`). Keep match versus lead as a separate classification on a `found` hit; write "nothing found" as `no_match`. Add a citation when something was seen. Transcribe literally; mark uncertain readings [?] and inferences as inferences.
 7. After the sweep, hand remaining discriminating work to research-planner. Hand volumes to fetch to record-acquisition, missing custodians to repository-discovery, and namesake problems to identity-resolution. Do not evaluate proof here.
 
 ## Output contract
@@ -69,7 +69,7 @@ Person card, before any search: name as read Thereza Nevoeiro; approximate dates
 
 Name variants, built once: Thereza, Theresa, Teresa, Tereza (th/t, z/s); Ther.a as a period abbreviation; Teresa as the accent-free OCR form; particles da or de Nevoeiro if they appear. Reuse this list in every search.
 
-An indexed baptism for Thereza Nevoeiro in 1844 in that same fictional parish is a match on dates and places and is queued for acquisition; it is not yet a conclusion about parentage. A Teresa Nevoeiro who married in 1866 in a different district is a logged lead, not a match, because the place does not line up. A user-tree profile with the same names and no sources is a lead only. If the newspaper index returns nothing for the local window, log "nothing found" and move on.
+An indexed baptism for Thereza Nevoeiro in 1844 in that same fictional parish is a match on dates and places and is queued for acquisition; it is not yet a conclusion about parentage. A Teresa Nevoeiro who married in 1866 in a different district is a logged lead, not a match, because the place does not line up. A user-tree profile with the same names and no sources is a lead only. If the newspaper index returns nothing for the local window, log `no_match` ("nothing found") and move on.
 
 ## Bundled resources
 

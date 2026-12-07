@@ -98,14 +98,24 @@ class NewPersonBootstrap(unittest.TestCase):
             positions.append(pos)
         self.assertEqual(positions, sorted(positions))
 
-    def test_each_source_type_has_a_stop_rule(self):
+    def _source_item(self, name):
         lower = self.procedure.lower()
+        start = lower.find(name)
+        self.assertNotEqual(start, -1, f"missing source type: {name}")
+        later = [lower.find(other, start + len(name)) for other in SOURCE_TYPES if other != name]
+        later = [pos for pos in later if pos != -1]
+        end = min(later) if later else len(lower)
+        return lower[start:end]
+
+    def test_each_source_type_has_a_stop_rule(self):
         for name in SOURCE_TYPES:
-            start = lower.find(name)
-            # Look at the paragraph or list item that introduces this type.
-            chunk = lower[start:start + 500]
+            chunk = self._source_item(name)
             with self.subTest(source=name):
                 self.assertRegex(chunk, r"stop (when|after|if|once|here)")
+                for other in SOURCE_TYPES:
+                    if other == name:
+                        continue
+                    self.assertNotIn(other, chunk, f"{name} chunk leaked into {other}")
 
     def test_match_rule_requires_dates_and_places(self):
         lower = self.skill.lower()

@@ -418,8 +418,8 @@
       "bytes": 10979
     },
     "skills/genealogy-new-person-bootstrap/SKILL.md": {
-      "sha256": "f381a83a10fd8c5411418510856d06beda28bc519c1725d0a5570c0f1a763ecd",
-      "bytes": 9029
+      "sha256": "d70f110a57bd76b497786b2620a6fecab264f68c1fb63a824a1cfd46065bb1e0",
+      "bytes": 9338
     },
     "skills/genealogy-new-person-bootstrap/agents/openai.yaml": {
       "sha256": "ae16b81323c6e171a74dd39fb260dfce1b83ab6df9ffcb5cf8a7bd9debbf8b1c",
@@ -770,8 +770,8 @@
       "bytes": 9984
     },
     "tests/check_new_person_bootstrap.py": {
-      "sha256": "6e107f23321a6de25912d6b920d19239d3f6bae53bc75ab17416d74c071d65a4",
-      "bytes": 4865
+      "sha256": "860c9d6d8f8539fa576b35e54e18a00fd9b92cf70314541c7e3e175ec52a1844",
+      "bytes": 5324
     },
     "tests/check_packaging.py": {
       "sha256": "b9e5f50979962c3dd8b6fe69cc829e74cbc3e4e18dc806c7af815fc92647fe67",
