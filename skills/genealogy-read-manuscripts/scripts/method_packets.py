@@ -74,9 +74,9 @@ def select_panel_targets(spec, targets):
     """Default: only crucial and uncertain words from the quick pass. Opt in for a full pass."""
     if 'full_four_method_pass' in spec and type(spec['full_four_method_pass']) is not bool:
         raise ValueError('full_four_method_pass must be true or false.')
-    handoff = spec.get('quick_pass')
-    if handoff is None:
+    if 'quick_pass' not in spec:
         return list(targets)
+    handoff = spec['quick_pass']
     if not isinstance(handoff, dict) or set(handoff) - {'crucial', 'uncertain'}:
         raise ValueError('quick_pass accepts only crucial and uncertain lists of region IDs.')
     known = {t['region_id'] for t in targets}

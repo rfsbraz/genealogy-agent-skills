@@ -118,5 +118,13 @@ class FlaggedTargetSelectionErrors(unittest.TestCase):
                 self.assertEqual(regions, expected)
 
 
+    def test_explicit_null_quick_pass_is_rejected(self):
+        self.spec['quick_pass'] = None
+        self.spec['full_four_method_pass'] = False
+        out = self.p / 'null'
+        with self.assertRaisesRegex(ValueError, 'quick_pass'):
+            PACKETS.build(self.spec, self.p, out)
+        self.assertFalse(out.exists(), 'a rejected build left an output directory')
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)
