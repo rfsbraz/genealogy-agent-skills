@@ -554,8 +554,8 @@
       "bytes": 2115
     },
     "skills/genealogy-read-manuscripts/references/packet-helper.md": {
-      "sha256": "f24e25a1361280234ed7ff728ebe94cbcf23aca9b061641e7e5256e6bfd5d882",
-      "bytes": 12869
+      "sha256": "a831326242319bc5308e4e3ec799960b1b2294953467ffd592e2077e4196ac7f",
+      "bytes": 12984
     },
     "skills/genealogy-read-manuscripts/references/protocol.md": {
       "sha256": "c9d84c5ef98ddfb2a117b36daf711d86a7fcbf7f41fc669a7faaf9f501c69b7e",
@@ -574,12 +574,12 @@
       "bytes": 1413
     },
     "skills/genealogy-read-manuscripts/scripts/image_views.py": {
-      "sha256": "fb4b3b234b9b4a3e5190300bdb16f66e4f4de7e27808014ee9c77b0a293e3f10",
-      "bytes": 8218
+      "sha256": "8163b044d7a863161ac0895597d8fb20cae1de390760e178e0de9aac5982c75b",
+      "bytes": 10174
     },
     "skills/genealogy-read-manuscripts/scripts/method_packets.py": {
-      "sha256": "d4018cdec8689973eeb307370dfa1ed17bc4fcf67df3001ab949b39b5f7081ef",
-      "bytes": 27434
+      "sha256": "8f5d58ba719f2017dba8b9b0483aa612f3cfe182187aaeeb6b2daaa173b6993f",
+      "bytes": 27521
     },
     "skills/genealogy-read-manuscripts/scripts/packet_review.py": {
       "sha256": "f40d6dcfe0bdbc98dc2e51c33f5137f5987ca61225bf282497967594f96863c5",
@@ -794,8 +794,8 @@
       "bytes": 6905
     },
     "tests/check_panel_views.py": {
-      "sha256": "b9789c652ebae6c99e0a56961bc7c80f7d0a09eb79b75de65bc842fd4a90248f",
-      "bytes": 8945
+      "sha256": "da41bd279acd975dc69715137c05deebb1e1cac5f2bc47d51456d34df36a1a40",
+      "bytes": 12006
     },
     "tests/check_queue_cli.py": {
       "sha256": "fe2dee77e804fe92f52d10a9c786835f2c4139023fd59b8d5609ec407c9e5f31",
