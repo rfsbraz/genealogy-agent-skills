@@ -886,8 +886,8 @@
       "bytes": 1589
     },
     "tests/test_repo.py": {
-      "sha256": "07992eb107ede8d7831da03f3e4d43ccaebf2551be2bbe28300f880cec34307f",
-      "bytes": 11873
+      "sha256": "cb4e1020e0c3593ca09bc50b31db45fbf0f4ec6f050df22516ac2e8f70fdc835",
+      "bytes": 13840
     },
     "validate_package.py": {
       "sha256": "4295303667df73c8ba137a2dbb6c8017c49960c45a201d3754d3c4caa57f4f31",
