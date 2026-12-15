@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.1.2](https://github.com/rfsbraz/genealogy-agent-skills/compare/v2.1.1...v2.1.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* **packets:** re-check released packet digests during summarize ([#66](https://github.com/rfsbraz/genealogy-agent-skills/issues/66)) ([0dc4e58](https://github.com/rfsbraz/genealogy-agent-skills/commit/0dc4e582b36cf54a3015f21930d9ac5a33621f3c))
+* **reading:** default the four-method panel to flagged words ([#67](https://github.com/rfsbraz/genealogy-agent-skills/issues/67)) ([57351de](https://github.com/rfsbraz/genealogy-agent-skills/commit/57351de93619574d8ac5212ac4c0e1e0cf37a72e))
+* **reading:** distinguish crop pixel checks from visual review ([#62](https://github.com/rfsbraz/genealogy-agent-skills/issues/62)) ([4135437](https://github.com/rfsbraz/genealogy-agent-skills/commit/41354379ffb28cf18dfc802cd32d58e447efb402))
+* **reading:** give B an enlarged copy of the marked line ([#65](https://github.com/rfsbraz/genealogy-agent-skills/issues/65)) ([77434ba](https://github.com/rfsbraz/genealogy-agent-skills/commit/77434baad815819c72b38769d78d6987acb83597))
+* **reading:** name blocked targets in dispatch errors ([#63](https://github.com/rfsbraz/genealogy-agent-skills/issues/63)) ([9a891a1](https://github.com/rfsbraz/genealogy-agent-skills/commit/9a891a10f7b92951b5669c5207bd76d6f3ed155f))
+
 ## [2.1.1](https://github.com/rfsbraz/genealogy-agent-skills/compare/v2.1.0...v2.1.1) (2026-10-28)
 
 
