@@ -259,5 +259,42 @@ class SkillFlow(unittest.TestCase):
         self.assertEqual(missing, [], 'regenerate docs/assets/skill-flow.svg from docs/skill-flow.mmd')
 
 
+class LlmsTxt(unittest.TestCase):
+    """llms.txt lists INSTALL.md and every skill, with each skill's frontmatter description."""
+    BASE = 'https://raw.githubusercontent.com/rfsbraz/genealogy-agent-skills/main/'
+    ENTRY = re.compile(r'^- \[([^\]]+)\]\((https://[^)\s]+)\)(?:: (.*))?$')
+
+    def entries(self):
+        path = ROOT / 'llms.txt'
+        self.assertTrue(path.is_file(), 'llms.txt is missing from the repo root')
+        lines = path.read_text(encoding='utf-8').splitlines()
+        self.assertTrue(lines[0].startswith('# '), 'llms.txt must start with an H1 title')
+        self.assertTrue(any(line.startswith('> ') for line in lines), 'llms.txt needs a summary blockquote')
+        found = []
+        for line in lines:
+            if line.startswith('- '):
+                match = self.ENTRY.match(line)
+                self.assertIsNotNone(match, 'bad llms.txt list entry: ' + line)
+                found.append(match.groups())
+        return found
+
+    def test_links_install_and_every_skill_with_its_description(self):
+        entries = self.entries()
+        urls = {url: notes for _, url, notes in entries}
+        self.assertIn(self.BASE + 'INSTALL.md', urls)
+        skills = {p.relative_to(ROOT).as_posix(): frontmatter(p) for p in skill_files()}
+        for rel, data in skills.items():
+            with self.subTest(skill=rel):
+                self.assertIn(self.BASE + rel, urls, 'llms.txt does not link ' + rel)
+                self.assertEqual(urls[self.BASE + rel], data['description'])
+        listed = {url[len(self.BASE):] for url in urls if url.startswith(self.BASE)}
+        self.assertEqual(sorted(listed - set(skills) - {'INSTALL.md'}), [], 'llms.txt links unknown repo files')
+
+    def test_skill_link_names_match_skill_names(self):
+        names = {frontmatter(p)['name'] for p in skill_files()}
+        linked = {name for name, url, _ in self.entries() if url.endswith('/SKILL.md')}
+        self.assertEqual(linked, names)
+
+
 if __name__ == '__main__':
     unittest.main()
