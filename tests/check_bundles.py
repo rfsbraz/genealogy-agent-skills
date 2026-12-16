@@ -110,8 +110,9 @@ class BundleFrontmatter(BuiltBundles):
                 self.assertLessEqual(frontmatter_keys(self.bundle(name) / 'SKILL.md'), SPEC_KEYS)
 
     def test_source_keeps_the_claude_code_key(self):
+        entry = {'genealogy-mode', 'genealogy-interview', 'genealogy-narrative'}
         kept = [n for n in self.skills if 'disable-model-invocation' in frontmatter_keys(ROOT / 'skills' / n / 'SKILL.md')]
-        self.assertEqual(len(kept), 23)
+        self.assertEqual(sorted(kept), sorted(n for n in self.skills if n not in entry))
 
     def test_only_the_frontmatter_changes(self):
         for name in self.skills:

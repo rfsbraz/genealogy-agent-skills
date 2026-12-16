@@ -29,7 +29,7 @@ User goal; existing case or supplied material; authorized scope, time and spendi
 2. Open the current case. If none exists, route an interview request to genealogy-interview; otherwise call genealogy-case-intake. Interview readiness does not imply genealogical proof. A story request reads the case through genealogy-narrative and does not mutate evidence. Read authoritative project files before chat summaries. Set a single active question and a queue of others; distinguish ancestry expansion, identity resolution and life-history research.
 3. Record which actions are authorized. Research authorization does not itself authorize email sending, purchases or public tree changes. Reuse explicit standing authorization within scope; do not ask repeatedly for already authorized actions.
 4. Route through locality, origin-source and repository discovery when geography, period or source needs are new or stale. For every newly identified origin, repeat discovery for the affected person; do not limit the investigation to a country whitelist.
-5. Ask the planner for the next action and why it can distinguish hypotheses. Acquire and read a small useful batch, then reassess. Do not postpone analysis until an entire website has been searched.
+5. When a person has just been added and a place or period is known, first run genealogy-new-person-bootstrap: write the person card, generate name variants, and work the ordered first-pass sources with their stop rules. Then ask the planner for the next action and why it can distinguish hypotheses. Acquire and read a small useful batch, then reassess. Do not postpone analysis until an entire website has been searched.
 6. For long documents or an explicit quick-reading request, route to genealogy-transcribe-quick and register page coverage with genealogy-document-processing. Escalate selected pages to genealogy-transcribe-detailed, which uses genealogy-read-manuscripts for handwriting. Keep extraction, quick and detailed coverage distinct. Route semantic translation to historical-translation, extraction before identity resolution, and collateral research to family-reconstruction. Keep incidental leads in the queue.
 7. Evaluate any proposed conclusion using genealogy-proof-evaluation and the [GPS policy](references/gps-policy.md). Use `source_supported` for a cited, scoped finding assessed against the currently consulted evidence, without representing it as full proof. Keep unassessed or materially disputed leads provisional/unresolved. Require a current five-element review before `supported` or definitively `rejected`. For consequential disputed relationships, request independent review if fresh agents are available and within budget. A second opinion is analysis, not another historical source.
 8. If evidence is inadequate, return to planning when a meaningful next action exists. Otherwise record blocked, unresolved or paused with a specific restart condition. Time exhaustion is not proof of exhaustive research.
@@ -54,7 +54,7 @@ Case read/write, web search, document access, task ledger, optional specialist a
 
 ## Handoffs
 
-Intake -> setting and discovery -> planning -> acquisition -> extraction -> identities and families -> proof/review -> maintenance/reporting. See references/skill-routing.md for entry points.
+Intake -> setting and discovery -> new-person bootstrap -> planning -> acquisition -> extraction -> identities and families -> proof/review -> maintenance/reporting. See references/skill-routing.md for entry points.
 
 ## Example
 

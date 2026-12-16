@@ -162,13 +162,13 @@ The skills CLI (https://github.com/vercel-labs/skills) copies skills into the sk
 npx skills add rfsbraz/genealogy-agent-skills --list
 ```
 
-It must report `Found 26 skills`, including `genealogy-mode`. Then install every skill:
+It must report `Found 27 skills`, including `genealogy-mode`. Then install every skill:
 
 ```
 npx skills add rfsbraz/genealogy-agent-skills --skill '*'
 ```
 
-The CLI asks which agents to install to; add `-a <agent>` to name one, for example `-a claude-code`. Install all 26 skills, not a selection: the specialist skills link to shared files inside `genealogy-mode`, and those links only work when the skills sit next to each other. Check that `genealogy-mode/SKILL.md` exists in the skills folder the CLI reports, then start a new session.
+The CLI asks which agents to install to; add `-a <agent>` to name one, for example `-a claude-code`. Install all 27 skills, not a selection: the specialist skills link to shared files inside `genealogy-mode`, and those links only work when the skills sit next to each other. Check that `genealogy-mode/SKILL.md` exists in the skills folder the CLI reports, then start a new session.
 
 ### Any other agent
 

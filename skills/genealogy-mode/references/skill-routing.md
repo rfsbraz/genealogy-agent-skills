@@ -6,6 +6,7 @@ Invoke the coordinator for an end-to-end investigation. A user may also enter di
 | --- | --- |
 | Conversational tree setup, interview, resume or correction | genealogy-interview |
 | New project audit or imported tree | genealogy-case-intake |
+| Newly added person; first search pass | genealogy-new-person-bootstrap |
 | Evocative / novelized life story | genealogy-narrative |
 | Ambiguous or historical place | genealogy-locality-research |
 | New origin, residence, migration or country | genealogy-origin-source-discovery |
@@ -30,7 +31,7 @@ Invoke the coordinator for an end-to-end investigation. A user may also enter di
 | Report/biography/tree/handoff | genealogy-reporting |
 | Measure system or skill behaviour | maintainers only, see evaluation/ |
 
-Suggested loop: intake -> setting/origins/repositories -> plan -> discover/acquire -> read/extract -> identity/family -> proof/review -> maintain/report. Loop back when evidence changes the question. Preserve an unresolved exit when research cannot currently decide.
+Suggested loop: intake -> setting/origins/repositories -> new-person bootstrap -> plan -> discover/acquire -> read/extract -> identity/family -> proof/review -> maintain/report. Loop back when evidence changes the question. Preserve an unresolved exit when research cannot currently decide.
 
 ## Invocation
 

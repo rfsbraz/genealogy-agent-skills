@@ -1,0 +1,6 @@
+interface:
+  display_name: "First Search Pass for a New Person"
+  short_description: "Person card, name variants, ordered sources and stop rules"
+  default_prompt: "Use $genealogy-new-person-bootstrap for this genealogy task, preserve citations, and state unresolved questions."
+policy:
+  allow_implicit_invocation: false

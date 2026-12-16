@@ -73,6 +73,7 @@ jobs:
           python tests/check_host_validators.py
           python tests/check_spec_fields.py
           python tests/check_install_smoke.py
+          python tests/check_new_person_bootstrap.py
       - name: Reading panel tests
         run: |
           for test in tests/check_panel_*.py; do

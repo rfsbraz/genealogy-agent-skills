@@ -10,6 +10,7 @@ import tempfile
 import unittest
 
 ROOT=Path(__file__).resolve().parents[1]
+RUNTIME_SKILLS=len(list((ROOT/'skills').glob('*/SKILL.md')))
 def module(name,path):
     spec=importlib.util.spec_from_file_location(name,path)
     m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
@@ -88,7 +89,7 @@ class GraderChecks(unittest.TestCase):
             self.assertEqual(r.returncode,0,r.stdout+r.stderr)
             self.assertTrue((out/'inputs/task.json').is_file())
             self.assertFalse((out/'skills/genealogy-evaluation').exists())
-            self.assertEqual(len(list(out.rglob('SKILL.md'))),26)
+            self.assertEqual(len(list(out.rglob('SKILL.md'))),RUNTIME_SKILLS)
             self.assertFalse(list(out.rglob('answer-keys')))
 
 class InstallerChecks(unittest.TestCase):
@@ -99,7 +100,7 @@ class InstallerChecks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             dest=Path(d)/'skills'
             r=self.run_installer(dest); self.assertEqual(r.returncode,0,r.stdout+r.stderr); self.assertFalse(dest.exists())
-            r=self.run_installer(dest,True); self.assertEqual(r.returncode,0,r.stdout+r.stderr); self.assertEqual(len(list(dest.glob('*/SKILL.md'))),26)
+            r=self.run_installer(dest,True); self.assertEqual(r.returncode,0,r.stdout+r.stderr); self.assertEqual(len(list(dest.glob('*/SKILL.md'))),RUNTIME_SKILLS)
             (dest/'genealogy-read-manuscripts').rename(dest/'host-renamed-manuscript')
             r=self.run_installer(dest,True); self.assertEqual(r.returncode,0,r.stdout+r.stderr); self.assertTrue(all(a['action']=='skip_identical' for a in json.loads(r.stdout)['actions']))
             p=dest/'genealogy-mode/SKILL.md'; p.write_text(p.read_text()+'\nUser edit\n')

@@ -19,7 +19,8 @@ class SkillsCli(unittest.TestCase):
         text = (ROOT / 'INSTALL.md').read_text(encoding='utf-8')
         section = text[text.index('### Skills CLI'):]
         section = section[:section.index('\n### ', 1)]
-        self.assertRegex(section, r'all 26 skills|every skill')
+        count = len(list((ROOT / 'skills').glob('*/SKILL.md')))
+        self.assertRegex(section, rf'all {count} skills|every skill')
         self.assertIn('--list', section)
 
     def test_host_table_links_the_section(self):
