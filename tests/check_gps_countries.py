@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Synthetic regression checks for review controls and offline discovery helpers."""
-import copy
 from datetime import date
 import importlib.util
 import json

@@ -33,7 +33,9 @@ class QueueTests(unittest.TestCase):
         return {'metadata':{'method':'synthetic_fixture','skill_version':'test','reading_method':json.loads(json.dumps(METHOD))},'actual_tokens':tokens,
                 'artifacts':[{'id':'A','path':str(self.art)}],
                 'pages':[{'page':p,'coverage':coverage,'requires_review':review,'artifact_id':'A','locator':'#p'+str(p),'note':'Synthetic fixture'} for p in pages]}
-    def run_job(self,mode='quick',pages=[1],coverage='full',review=False,tokens=100,reread=None):
+    def run_job(self,mode='quick',pages=None,coverage='full',review=False,tokens=100,reread=None):
+        if pages is None:
+            pages=[1]
         q.plan(self.db,'DOC1',mode,pages,2,100,50,3,reread)
         job=q.claim(self.db,'worker',mode)['job']
         return q.finish(self.db,job['id'],'worker',self.results(job['pages'],coverage,review,tokens))

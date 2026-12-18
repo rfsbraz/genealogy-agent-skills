@@ -64,7 +64,10 @@ class PanelNeedsSeparateContexts(unittest.TestCase):
         self.assertPanelStops(rows, 'A, B')
 
     def test_cli_exits_with_the_error_not_a_summary(self):
-        import json, subprocess, sys, tempfile
+        import json
+        import subprocess
+        import sys
+        import tempfile
         rows = reports()
         rows[1]['context_isolation'] = 'shared'
         with tempfile.TemporaryDirectory() as directory:

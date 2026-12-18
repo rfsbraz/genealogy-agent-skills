@@ -166,7 +166,7 @@ class ReleasePlease(unittest.TestCase):
         version = json.loads((ROOT / '.release-please-manifest.json').read_text(encoding='utf-8'))['.']
         for name in GENERIC_VERSIONED:
             with self.subTest(doc=name):
-                lines = [l for l in (ROOT / name).read_text(encoding='utf-8').splitlines() if VERSION_MARKER in l]
+                lines = [line for line in (ROOT / name).read_text(encoding='utf-8').splitlines() if VERSION_MARKER in line]
                 self.assertEqual(len(lines), 1)
                 self.assertIn(version, lines[0])
 

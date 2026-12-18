@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Tree gap finder: source registry format, candidate generation and registry learning. Fictional fixtures, no network."""
 from pathlib import Path
-import copy
 import json
 import shutil
 import subprocess
