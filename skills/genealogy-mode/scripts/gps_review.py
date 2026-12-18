@@ -56,7 +56,7 @@ def validate_reviews(case, shape_checker, required=True):
         except ValueError:
             errors.append(f'{cid}: GPS review date must be YYYY-MM-DD')
 
-        def refs(values, collection, field):
+        def refs(values, collection, field, cid=cid):
             for value in values:
                 if value not in tables[collection]:
                     errors.append(f'{cid}.{field}: missing {collection} ID {value}')

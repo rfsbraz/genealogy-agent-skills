@@ -103,15 +103,15 @@ class Triggers(unittest.TestCase):
 
     def test_every_case_guards_specialists(self):
         specialists = skill_names() - AUTO
-        for name, (meta, graders) in self.load().items():
+        for name, (_meta, graders) in self.load().items():
             with self.subTest(case=name):
                 g = graders['no-specialist-skill']
                 self.assertEqual((g['type'], g['tool'], g['min'], g['max'], g['arm']), ('tool_used', 'Skill', 0, 0, 'both'))
                 rx = re.compile(g['input_match'])
                 for s in specialists:
-                    self.assertTrue(rx.search('{"skill": "genealogy:%s"}' % s), s)
+                    self.assertTrue(rx.search(f'{{"skill": "genealogy:{s}"}}'), s)
                 for s in AUTO:
-                    self.assertFalse(rx.search('{"skill": "genealogy:%s"}' % s), s)
+                    self.assertFalse(rx.search(f'{{"skill": "genealogy:{s}"}}'), s)
 
     def test_near_miss_forbids_auto_skills(self):
         for name, (meta, graders) in self.load().items():
@@ -122,7 +122,7 @@ class Triggers(unittest.TestCase):
                 self.assertEqual((g['min'], g['max'], g['arm']), (0, 0, 'both'))
                 rx = re.compile(g['input_match'])
                 for s in AUTO:
-                    self.assertTrue(rx.search('{"skill":"%s"}' % s))
+                    self.assertTrue(rx.search(f'{{"skill":"{s}"}}'))
 
     def test_should_trigger_matches_only_its_skill(self):
         for name, (meta, graders) in self.load().items():
@@ -130,7 +130,7 @@ class Triggers(unittest.TestCase):
                 continue
             with self.subTest(case=name):
                 rx = re.compile(graders['fires']['input_match'])
-                hits = [s for s in AUTO if rx.search('{"skill": "genealogy:%s"}' % s)]
+                hits = [s for s in AUTO if rx.search(f'{{"skill": "genealogy:{s}"}}')]
                 self.assertEqual(len(hits), 1)
 
 

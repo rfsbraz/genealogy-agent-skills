@@ -168,7 +168,8 @@ class DisplayPacketChecks(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'view_id'):MODULE.summarize(m,rows)
 
     def test_malformed_input_returns_json_error_in_cli(self):
-        import subprocess,sys
+        import subprocess
+        import sys
         script=Path(MODULE.__file__);bad=self.p/'bad.json'
         bad.write_text(json.dumps({'source_id':'S','targets':[None]}))
         process=subprocess.run([sys.executable,str(script),'build',str(bad),'--out',str(self.p/'packets')],capture_output=True,text=True)

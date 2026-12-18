@@ -118,8 +118,8 @@ class BundleFrontmatter(BuiltBundles):
             with self.subTest(skill=name):
                 source = (ROOT / 'skills' / name / 'SKILL.md').read_text(encoding='utf-8').split('---', 2)
                 built = (self.bundle(name) / 'SKILL.md').read_text(encoding='utf-8').split('---', 2)
-                self.assertEqual([l for l in source[1].splitlines() if not l.startswith('disable-model-invocation:')],
-                                 [l for l in built[1].splitlines() if not l.startswith('  version: ')])
+                self.assertEqual([line for line in source[1].splitlines() if not line.startswith('disable-model-invocation:')],
+                                 [line for line in built[1].splitlines() if not line.startswith('  version: ')])
 
 
 if __name__ == '__main__':

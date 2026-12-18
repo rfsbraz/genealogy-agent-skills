@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Preflight names valid source quality values, line-start targets need no anchor answer,
 and context clues carry their own certainty to method D. Synthetic images only, no model calls."""
-import copy
 import json
 from pathlib import Path
 import sys

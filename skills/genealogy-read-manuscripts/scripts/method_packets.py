@@ -152,7 +152,7 @@ def build(spec, base, out):
         manifest['crop_check_limits']=source_tools.PIXEL_CHECK_LIMITS
         sources=source_tools.SourcePages(spec.get('pages'),base,stage,views)
         identities={};all_samples=[]
-        for t,records in zip(targets,prepared):
+        for t,records in zip(targets,prepared,strict=True):
             target=records['target']['bbox_original']
             for role in ('line','context'):
                 outer=records[role]['bbox_original']
@@ -188,7 +188,7 @@ def build(spec, base, out):
             for key in unique:group_by_alias[key]=group
         manifest['sources']=list(sources.pages.values())
         review_by_region={}
-        for t,records in zip(targets,prepared):
+        for t,_records in zip(targets,prepared,strict=True):
             source=sources.pages[source_tools.page_key(spec['source_id'],t['page'])]
             review_by_region[t['region_id']]={'region_id':t['region_id'],'source_id':spec['source_id'],'page':t['page'],
                 'bbox_original':t['bbox_original'],'target_at_line_start':t.get('target_at_line_start') is True,
@@ -197,7 +197,7 @@ def build(spec, base, out):
             job='task-'+uuid.uuid4().hex[:12];folder=stage/'draft'/job;folder.mkdir(parents=True)
             (folder/'work').mkdir()
             assets={}
-            def asset(record):
+            def asset(record, assets=assets, folder=folder):
                 # IDs name references, not duplicate image payloads. Preserve source/page distinction.
                 key=(record['source_id'],str(record['page']),record['role'],tuple(record['bbox_original']),record['source_page_sha256'])
                 if key not in assets:
@@ -205,7 +205,7 @@ def build(spec, base, out):
                     assets[key]=views.make_views(record,stage,folder,asset_id)
                 return assets[key]
             rows=[]
-            for index,(t,records) in enumerate(zip(targets,prepared),1):
+            for index,(t,records) in enumerate(zip(targets,prepared,strict=True),1):
                 row={k:t[k] for k in ('region_id','page','bbox_original')}
                 row['source_id']=spec['source_id'];row['target_asset']=asset(records['target'])['asset_id']
                 if method=='A':

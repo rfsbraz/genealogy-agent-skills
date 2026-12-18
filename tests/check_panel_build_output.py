@@ -4,7 +4,6 @@ and prints a short summary by default.
 
 Deterministic: synthetic pages drawn here, no model calls, no network.
 """
-import copy
 import hashlib
 import json
 from pathlib import Path
@@ -137,7 +136,7 @@ class TileOverlap(Base):
         line = asset(out, manifest, 'C', 'line')
         tiles = [v for v in line['views'] if v['kind'] == 'enlarged']
         self.assertGreater(len(tiles), 1)
-        for before, after in zip(tiles, tiles[1:]):
+        for before, after in zip(tiles, tiles[1:], strict=False):
             overlap = before['source_bbox_original'][2] - after['source_bbox_original'][0]
             self.assertGreaterEqual(overlap, 100, 'tile overlap is shorter than one text line')
             self.assertGreaterEqual(after['transform']['tile_overlap'], 200)

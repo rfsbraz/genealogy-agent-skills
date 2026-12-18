@@ -313,7 +313,8 @@ def status(db,doc):
 
 def export_data(db):
     with transaction(db,False):
-        return {'schema_version':EXPORT_SCHEMA_VERSION,'exported_at':now(),'tables':{t:[dict(r) for r in db.execute('SELECT * FROM '+t+' ORDER BY rowid')] for t in TABLES}}
+        # Table names come from the fixed TABLES allowlist, not user input.
+        return {'schema_version':EXPORT_SCHEMA_VERSION,'exported_at':now(),'tables':{t:[dict(r) for r in db.execute('SELECT * FROM '+t+' ORDER BY rowid')] for t in TABLES}}  # noqa: S608
 
 def read_json(value,flag='JSON file'):
     """Load a JSON file argument; '-' reads stdin. Errors name the argument and never echo inline JSON."""
@@ -333,13 +334,14 @@ def restore(db,data):
     tables=data.get('tables'); require(isinstance(tables,dict) and set(tables)==set(TABLES),'Export tables must be exactly: '+', '.join(TABLES))
     counts={}
     with transaction(db):
-        require(all(db.execute('SELECT COUNT(*) FROM '+t).fetchone()[0]==0 for t in TABLES),'Restore needs an empty database; use a new --db path')
+        # Table and column names are from TABLES / PRAGMA table_info, not user SQL.
+        require(all(db.execute('SELECT COUNT(*) FROM '+t).fetchone()[0]==0 for t in TABLES),'Restore needs an empty database; use a new --db path')  # noqa: S608
         for t in TABLES:
             columns=[r['name'] for r in db.execute('PRAGMA table_info('+t+')')]
             rows=tables[t]; require(isinstance(rows,list),t+' must be a list')
             for row in rows:
                 require(isinstance(row,dict) and set(row)==set(columns),t+' rows must have exactly the columns: '+', '.join(columns))
-                db.execute('INSERT INTO '+t+'('+','.join(columns)+') VALUES ('+','.join('?'*len(columns))+')',[row[c] for c in columns])
+                db.execute('INSERT INTO '+t+'('+','.join(columns)+') VALUES ('+','.join('?'*len(columns))+')',[row[c] for c in columns])  # noqa: S608
             counts[t]=len(rows)
         require(not db.execute('PRAGMA foreign_key_check').fetchall(),'Export has broken references')
     return {'status':'restored','rows':counts}

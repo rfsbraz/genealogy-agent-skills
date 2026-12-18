@@ -142,7 +142,7 @@ def make_self_contained(bundle):
         seen.add(doc)
         doc_origin = posixpath.dirname(origin(bundle, doc))
 
-        def fix(match):
+        def fix(match, doc_origin=doc_origin, doc=doc):
             target = match.group(2)
             if not is_relative(target):
                 return match.group(0)

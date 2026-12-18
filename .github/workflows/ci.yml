@@ -124,3 +124,21 @@ jobs:
         env:
           PRIVACY_DENYLIST: ${{ secrets.PRIVACY_DENYLIST }}
         run: python scripts/privacy_scan.py
+
+  # Separate from checks so it does not collide with PRs that only append helper tests.
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Ruff
+        run: python -m pip install --quiet 'ruff==0.17.1'
+      - name: Ruff
+        run: python -m ruff check .
+      - name: ShellCheck
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq shellcheck
+          shellcheck scripts/install_host_validators.sh

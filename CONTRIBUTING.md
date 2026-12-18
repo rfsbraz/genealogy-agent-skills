@@ -23,6 +23,9 @@ To try the skills in an agent, follow [INSTALL.md](INSTALL.md).
 These are the commands the CI job runs. The exact list of test files is in [.github/workflows/ci.yml](.github/workflows/ci.yml).
 
 ```sh
+python -m pip install 'ruff==0.17.1'
+python -m ruff check .
+shellcheck scripts/install_host_validators.sh
 python validate_package.py
 python scripts/build_manifest.py --check
 for test in tests/check_*.py; do python "$test" || exit 1; done

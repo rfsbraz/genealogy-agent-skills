@@ -15,10 +15,10 @@ from gps_review import evidence_digest
 
 def module(name,path):
  spec=importlib.util.spec_from_file_location(name,path);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
-I=module('interview_tools',ROOT/'skills/genealogy-interview/scripts/interview_tools.py')
+interview=module('interview_tools',ROOT/'skills/genealogy-interview/scripts/interview_tools.py')
 S=module('story_tools',ROOT/'skills/genealogy-narrative/scripts/story_tools.py')
 def turn():return json.loads((ROOT/'skills/genealogy-interview/assets/turn.example.json').read_text())
-def seed():return I.apply_turn(I.create_case(),turn(),0)[0]
+def seed():return interview.apply_turn(interview.create_case(),turn(),0)[0]
 def story(case):
  return {'schema_version':'1.0','story_id':'ST-ADA','case_id':case['case_id'],'person_id':'P-ADA',
  'evidence_digest':evidence_digest(case),'mode':'evocative','visibility':'private','language':'en','title':'Ada, in recollection',
@@ -29,38 +29,38 @@ def story(case):
 
 class InterviewChecks(unittest.TestCase):
  def test_new_case_is_valid_private_empty(self):
-  c=I.create_case();self.assertEqual(validate_case(c,True),[]);self.assertEqual(c['interview']['visibility'],'private');self.assertFalse(c['persons'])
+  c=interview.create_case();self.assertEqual(validate_case(c,True),[]);self.assertEqual(c['interview']['visibility'],'private');self.assertFalse(c['persons'])
  def test_turn_creates_attributed_provisional_evidence(self):
   c=seed();self.assertEqual(validate_case(c,True),[]);self.assertEqual(c['conclusions'][0]['status'],'provisional');self.assertEqual(c['sources'][0]['source_type'],'testimony');self.assertEqual(c['observations'][0]['value']['kind'],'approximate_year');self.assertEqual(c['interview']['turns'][0]['input']['answer'],turn()['answer'])
  def test_retry_idempotent_even_after_revision_advances(self):
-  c=seed();after,changed=I.apply_turn(c,turn(),0);self.assertFalse(changed);self.assertEqual(after,c)
+  c=seed();after,changed=interview.apply_turn(c,turn(),0);self.assertFalse(changed);self.assertEqual(after,c)
  def test_turn_id_collision_rejected(self):
-  t=turn();t['answer']='Different';self.assertRaises(ValueError,I.apply_turn,seed(),t,1)
+  t=turn();t['answer']='Different';self.assertRaises(ValueError,interview.apply_turn,seed(),t,1)
  def test_stale_revision_rejected(self):
-  t=turn();t['id']='TURN-2';self.assertRaises(ValueError,I.apply_turn,seed(),t,0)
+  t=turn();t['id']='TURN-2';self.assertRaises(ValueError,interview.apply_turn,seed(),t,0)
  def test_correction_keeps_original(self):
   c=seed();old=c['conclusions'][0]['id'];t=turn();t.update(id='TURN-2',people=[]);a=t['assertions'][0];a.update(id='OBS-2',statement='The participant now thinks around 1912.',value={'literal':'around 1912','kind':'approximate_year','year':1912},supersedes=[old]);t['answer']='Correction: around 1912.'
-  updated,_=I.apply_turn(c,t,1);self.assertEqual(updated['conclusions'][0]['status'],'superseded');self.assertEqual(updated['observations'][0],c['observations'][0]);self.assertEqual(len(updated['interview']['turns']),2)
+  updated,_=interview.apply_turn(c,t,1);self.assertEqual(updated['conclusions'][0]['status'],'superseded');self.assertEqual(updated['observations'][0],c['observations'][0]);self.assertEqual(len(updated['interview']['turns']),2)
  def test_unknown_skip_pause_resume_no_fake_assertions(self):
-  c=seed();t=turn();t.update(id='TURN-2',people=[],assertions=[],answer="I don't know; skip birthplace for now.",action='pause',skip_topics=['birthplace']);t.pop('pending_question');c,_=I.apply_turn(c,t,1);self.assertEqual(c['interview']['status'],'paused');self.assertEqual(len(c['observations']),1);pending=c['interview']['pending_question'];t.update(id='TURN-3',answer='Continue',action='resume');c,_=I.apply_turn(c,t,2);self.assertEqual(c['interview']['pending_question'],pending);self.assertIn('birthplace',c['interview']['skipped_topics'])
+  c=seed();t=turn();t.update(id='TURN-2',people=[],assertions=[],answer="I don't know; skip birthplace for now.",action='pause',skip_topics=['birthplace']);t.pop('pending_question');c,_=interview.apply_turn(c,t,1);self.assertEqual(c['interview']['status'],'paused');self.assertEqual(len(c['observations']),1);pending=c['interview']['pending_question'];t.update(id='TURN-3',answer='Continue',action='resume');c,_=interview.apply_turn(c,t,2);self.assertEqual(c['interview']['pending_question'],pending);self.assertIn('birthplace',c['interview']['skipped_topics'])
  def test_multiple_relationship_types(self):
   t=turn();t['people'] += [{'id':'P-B','label':'B','literal':'B'},{'id':'P-C','label':'C','literal':'C'}]
   base=t['assertions'][0]
   for n,typ,other in [(2,'partner','P-B'),(3,'partner','P-C'),(4,'foster_parent','P-B')]:
    a=copy.deepcopy(base);a.update(id='OBS-'+str(n),predicate=typ,object_person_id=other,value=other);t['assertions'].append(a)
-  c,_=I.apply_turn(I.create_case(),t,0);self.assertEqual(len(c['relationships']),3);self.assertTrue(all(r['status']=='provisional' for r in c['relationships']))
+  c,_=interview.apply_turn(interview.create_case(),t,0);self.assertEqual(len(c['relationships']),3);self.assertTrue(all(r['status']=='provisional' for r in c['relationships']))
  def test_missing_person_and_self_link_fail(self):
   for other in ['P-MISSING','P-ADA']:
-   t=turn();t['assertions'][0].update(predicate='partner',object_person_id=other);self.assertRaises(ValueError,I.apply_turn,I.create_case(),t,0)
+   t=turn();t['assertions'][0].update(predicate='partner',object_person_id=other);self.assertRaises(ValueError,interview.apply_turn,interview.create_case(),t,0)
  def test_unstructured_date_fails(self):
-  t=turn();t['assertions'][0]['value']='1910';self.assertRaises(ValueError,I.apply_turn,I.create_case(),t,0)
+  t=turn();t['assertions'][0]['value']='1910';self.assertRaises(ValueError,interview.apply_turn,interview.create_case(),t,0)
  def test_reviewed_case_changes_require_maintenance(self):
-  c=seed();c['conclusions'][0]['status']='supported';t=turn();t['id']='TURN-2';self.assertRaises(ValueError,I.apply_turn,c,t,1)
+  c=seed();c['conclusions'][0]['status']='supported';t=turn();t['id']='TURN-2';self.assertRaises(ValueError,interview.apply_turn,c,t,1)
  def test_atomic_save_preserves_file_on_bad_turn_and_lock(self):
   with tempfile.TemporaryDirectory() as d:
-   p=Path(d)/'case.json';p.write_text(json.dumps(I.create_case()));before=p.read_bytes();t=turn();t['assertions'][0]['subject_id']='MISSING';self.assertRaises(ValueError,I.save_turn,p,t,0);self.assertEqual(before,p.read_bytes());self.assertFalse(p.with_suffix('.json.lock').exists());p.with_suffix('.json.lock').touch();self.assertRaises(FileExistsError,I.save_turn,p,turn(),0);self.assertEqual(before,p.read_bytes())
+   p=Path(d)/'case.json';p.write_text(json.dumps(interview.create_case()));before=p.read_bytes();t=turn();t['assertions'][0]['subject_id']='MISSING';self.assertRaises(ValueError,interview.save_turn,p,t,0);self.assertEqual(before,p.read_bytes());self.assertFalse(p.with_suffix('.json.lock').exists());p.with_suffix('.json.lock').touch();self.assertRaises(FileExistsError,interview.save_turn,p,turn(),0);self.assertEqual(before,p.read_bytes())
  def test_research_handoff_preserves_question_history(self):
-  t=turn();t.update(action='research',research_question='Who were Ada’s parents?');c,_=I.apply_turn(I.create_case(),t,0);self.assertEqual(c['interview']['status'],'ready_for_research');self.assertEqual(len(c['questions']),2);self.assertEqual(c['questions'][0]['status'],'queued')
+  t=turn();t.update(action='research',research_question='Who were Ada’s parents?');c,_=interview.apply_turn(interview.create_case(),t,0);self.assertEqual(c['interview']['status'],'ready_for_research');self.assertEqual(len(c['questions']),2);self.assertEqual(c['questions'][0]['status'],'queued')
  def test_cli_frontdoor_round_trip(self):
   with tempfile.TemporaryDirectory() as d:
    p=Path(d)/'case.json';t=Path(d)/'turn.json';t.write_text(json.dumps(turn()))
