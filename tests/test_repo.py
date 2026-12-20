@@ -196,6 +196,30 @@ class ReleasePlease(unittest.TestCase):
 
 
 class PrivacyScope(unittest.TestCase):
+    # Built at runtime so the scan does not match this test file.
+    FAKE_TERM = ''.join(('ZZZ', 'FAKE', 'DENY', 'ONLY'))
+
+    def scan_env(self, **extra):
+        import os
+        env = {key: value for key, value in os.environ.items()
+               if key not in {'PRIVACY_DENYLIST', 'GITHUB_ACTIONS', 'GITHUB_EVENT_NAME',
+                              'GITHUB_EVENT_PATH', 'GITHUB_REPOSITORY'}}
+        env.update(extra)
+        return env
+
+    def run_scan(self, env):
+        import sys
+        return subprocess.run([sys.executable, 'scripts/privacy_scan.py'], cwd=ROOT, env=env,
+                              capture_output=True, text=True)
+
+    def write_pr_event(self, directory, head_full_name, fork):
+        path = Path(directory) / 'event.json'
+        path.write_text(json.dumps({
+            'repository': {'full_name': 'example/genealogy-agent-skills'},
+            'pull_request': {'head': {'repo': {'full_name': head_full_name, 'fork': fork}}},
+        }), encoding='utf-8')
+        return str(path)
+
     def test_privacy_scan_covers_examples(self):
         import os
         import sys
@@ -203,6 +227,48 @@ class PrivacyScope(unittest.TestCase):
         out = subprocess.run([sys.executable, 'scripts/privacy_scan.py'], cwd=ROOT, env=env,
                              capture_output=True, text=True).stdout
         self.assertRegex(out, r'(?m)^examples/v1\.3/narrative/case\.json:\d+: denylist$', msg=out[-500:])
+
+    def test_push_fails_when_no_denylist_terms_load(self):
+        result = self.run_scan(self.scan_env(
+            GITHUB_ACTIONS='true', GITHUB_EVENT_NAME='push',
+            GITHUB_REPOSITORY='example/genealogy-agent-skills', PRIVACY_DENYLIST=''))
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('denylist terms loaded: 0', result.stdout)
+        self.assertIn('required on pushes and same-repo pull requests', result.stderr)
+
+    def test_same_repo_pull_request_fails_when_no_denylist_terms_load(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            event = self.write_pr_event(tmp, 'example/genealogy-agent-skills', False)
+            result = self.run_scan(self.scan_env(
+                GITHUB_ACTIONS='true', GITHUB_EVENT_NAME='pull_request',
+                GITHUB_EVENT_PATH=event, GITHUB_REPOSITORY='example/genealogy-agent-skills',
+                PRIVACY_DENYLIST=''))
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('denylist terms loaded: 0', result.stdout)
+        self.assertIn('required on pushes and same-repo pull requests', result.stderr)
+
+    def test_fork_pull_request_warns_and_skips_denylist(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            event = self.write_pr_event(tmp, 'contributor/genealogy-agent-skills', True)
+            result = self.run_scan(self.scan_env(
+                GITHUB_ACTIONS='true', GITHUB_EVENT_NAME='pull_request',
+                GITHUB_EVENT_PATH=event, GITHUB_REPOSITORY='example/genealogy-agent-skills',
+                PRIVACY_DENYLIST=''))
+        combined = result.stdout + result.stderr
+        self.assertEqual(result.returncode, 0, combined)
+        self.assertIn('denylist terms loaded: 0', result.stdout)
+        self.assertRegex(combined, r'(?i)warning:.*fork pull request: no denylist terms loaded; skipping denylist checks')
+        self.assertNotIn(''.join(('ZZZ', 'FAKE', 'DENY', 'ONLY')), combined)
+
+    def test_push_succeeds_when_fake_denylist_terms_load(self):
+        result = self.run_scan(self.scan_env(
+            GITHUB_ACTIONS='true', GITHUB_EVENT_NAME='push',
+            GITHUB_REPOSITORY='example/genealogy-agent-skills', PRIVACY_DENYLIST=self.FAKE_TERM))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('denylist terms loaded: 1', result.stdout)
+        self.assertNotIn(''.join(('ZZZ', 'FAKE', 'DENY', 'ONLY')), result.stdout + result.stderr)
 
 
 class UserDocs(unittest.TestCase):
