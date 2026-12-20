@@ -97,7 +97,7 @@ Each `description` in a `SKILL.md` frontmatter starts with "Use when", is writte
 
 ## Privacy check
 
-CI also runs `python scripts/privacy_scan.py`. It looks for email addresses, phone numbers and home folder paths, plus extra terms from a repository secret. GitHub does not pass secrets to pull requests from forks, so a pull request from a fork only gets the built-in checks. Run `python scripts/privacy_scan.py` locally to get the same built-in result. The full scan runs again on `main` after merging.
+CI also runs `python scripts/privacy_scan.py`. It looks for email addresses, phone numbers and home folder paths, plus extra terms from a repository secret. On pushes and same-repo pull requests the job fails if no denylist terms load. GitHub does not pass secrets to pull requests from forks, so a pull request from a fork prints a warning, skips the denylist and only gets the built-in checks. Run `python scripts/privacy_scan.py` locally to get the same built-in result. The full scan runs again on `main` after merging.
 
 ## Reference files
 
