@@ -526,8 +526,8 @@
       "bytes": 268
     },
     "skills/genealogy-read-manuscripts/SKILL.md": {
-      "sha256": "264ca0183e61d64c558ff5b82ffbb2ec10e33c3a9d1fd344a96c26ce6f83b1c0",
-      "bytes": 13627
+      "sha256": "5d80c8b5ded542e3c6dc2fd6ab3cde67b12b1fc45b3e193000d688f1f6ce631d",
+      "bytes": 14565
     },
     "skills/genealogy-read-manuscripts/agents/openai.yaml": {
       "sha256": "866ffded1cd7ac0ba8559877987ae494cd6cce0c8bffb8599a684af2cee5750d",
@@ -558,8 +558,8 @@
       "bytes": 13348
     },
     "skills/genealogy-read-manuscripts/references/protocol.md": {
-      "sha256": "c9d84c5ef98ddfb2a117b36daf711d86a7fcbf7f41fc669a7faaf9f501c69b7e",
-      "bytes": 16921
+      "sha256": "83d161b0f26af05488a59f56765f1a7c1d78762cda54d021fea1469839307e5b",
+      "bytes": 21195
     },
     "skills/genealogy-read-manuscripts/references/research-basis.md": {
       "sha256": "ce5931401eb666fc99955fcd1be08ff8ff3ea0072020b584862494df62f31893",
@@ -806,8 +806,8 @@
       "bytes": 5472
     },
     "tests/check_reading_rules.py": {
-      "sha256": "3567413cf43ed5c0e0de68764e95b3b3d6f354610d183092c6715f9483e7c47c",
-      "bytes": 2808
+      "sha256": "da16b5a0f00090a48d58d3b399e34e0c828cfa12b6685cd3226c340d09dfbab9",
+      "bytes": 5239
     },
     "tests/check_references.py": {
       "sha256": "4393e30d846ae8c63cb009c5a1e7544e2c0b377aff9750e0771b46b562343429",

@@ -54,5 +54,48 @@ class FourMethodReading(unittest.TestCase):
             with self.subTest(value=value):
                 self.assertTrue(value in rule, value)
 
+
+class DeferredBlindReading(unittest.TestCase):
+    SKILL = 'genealogy-read-manuscripts/SKILL.md'
+    PROTOCOL = 'genealogy-read-manuscripts/references/protocol.md'
+
+    def section(self, rel, heading):
+        text = read(rel)
+        self.assertTrue(heading in text, heading + ' missing from ' + rel)
+        body = text.split(heading, 1)[1]
+        return body.split('\n## ', 1)[0]
+
+    def test_skill_offers_the_deferred_route_on_hosts_without_fresh_contexts(self):
+        host = self.section(self.SKILL, '## Host without fresh contexts')
+        self.assertTrue('deferred blind reading' in host, 'deferred route missing from host section')
+        self.assertTrue('protocol.md#deferred-blind-reading' in host, 'link to deferred section missing')
+
+    def test_protocol_documents_where_the_first_reading_is_sealed(self):
+        deferred = self.section(self.PROTOCOL, '## Deferred blind reading')
+        for phrase in ('sealed', 'later run', 'frozen', 'tentative', '`blind`'):
+            with self.subTest(phrase=phrase):
+                self.assertTrue(phrase in deferred, phrase)
+
+    def test_protocol_example_records_both_deferred_readings_as_blind(self):
+        deferred = self.section(self.PROTOCOL, '## Deferred blind reading')
+        lines = re.findall(r'^reading_method: .+$', deferred, re.M)
+        self.assertTrue(lines, 'no reading_method example for the deferred route')
+        for line in lines:
+            ids = re.findall(r'method_id=(\w+)', line)
+            self.assertEqual(ids, ['blind', 'blind'], line)
+            contexts = re.findall(r'context_id=([^,;]+)', line)
+            self.assertEqual(len(set(contexts)), 2, 'deferred readings need different context IDs')
+
+    def test_completed_deferred_reading_is_not_capped_at_tentative(self):
+        deferred = self.section(self.PROTOCOL, '## Deferred blind reading')
+        self.assertTrue('visually_supported' in deferred, 'deferred route must allow the usual confidence levels')
+        skill = read(self.SKILL)
+        result = next(line for line in skill.splitlines() if 'What it does to the result' in line)
+        self.assertTrue('deferred blind reading' in result, 'fallback cap does not name the deferred route')
+
+    def test_one_context_fallback_stays_for_urgent_readings(self):
+        deferred = self.section(self.PROTOCOL, '## Deferred blind reading')
+        self.assertTrue('urgent' in deferred, 'urgent fallback not addressed')
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)
