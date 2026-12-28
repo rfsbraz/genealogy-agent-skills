@@ -49,17 +49,25 @@ Use this route on a host that cannot open a fresh context inside a run, such as 
 
 1. Make one blind visual reading from the target and line crops only, with no verified context, earlier transcripts or user suggestions. Freeze it before anything else is shown.
 2. Write the frozen reading, with the source ID, page, region ID, crop hashes and its `context_id`, to a sealed file kept beside the private queue ledger when the host uses one, otherwise in a sealed location the coordinator keeps apart from the later run's inputs, and outside the case folder and outside every file the later run is given. Give the file an opaque name that does not reveal the reading.
-3. Do not write the first reading into the case, the observation, the transcription, the queue job reason or any report the later run loads. The observation may say that a deferred blind reading is pending, and it stays at most `tentative` until the second reading is compared.
-4. Queue the same source, page and region for a later run. The queued job names the source, page, region and crop hashes, and says that a deferred blind reading is pending. It does not include the first reading or the sealed file's contents. If the first run already recorded full detailed coverage for the page, plan the later job as a reread with `--reread-reason`, because `plan` otherwise skips pages that already have full coverage. The reason is shown to the later run, so keep the first reading out of it.
+3. Record the opaque file name in a small index kept next to the sealed files, outside the case folder. Key each index entry by source ID, page and region ID, so the coordinator can find the right sealed file when several regions or cases have a deferred reading pending. The index holds only the keys and the file name, never the reading text. Instead of the index, the handoff to the later run may carry the sealed file path in a field that does not contain the reading.
+4. Do not write the first reading into the case, the observation, the transcription, the queue job reason or any report the later run loads. The observation may say that a deferred blind reading is pending, and it stays at most `tentative` until the second reading is compared.
+5. Finish the first job before you queue the later one. While the first job is still queued or running, `plan` creates no new job for the page and lists it under `pending`, even with `--reread-reason`.
+6. Queue the same source, page and region for a later run. The queued job names the source, page, region and crop hashes, and says that a deferred blind reading is pending. It does not include the first reading or the sealed file's contents. Plan the later job as a reread with `--reread-reason` when the page already has full detailed coverage, and also when the page has reached the attempt limit after 3 partial attempts. Without it, `plan` skips the page in both cases. The reason is shown to the later run, so keep the first reading out of it.
 
 ### Later run
 
 1. Give the later run only the crops and the pending marker. Tell it not to open sealed readings, earlier transcriptions, observations or reports for the same words, and not to search the workspace for them.
 2. The later run reads the crops cold and freezes its reading to its own file.
-3. Only after the second reading is frozen, open the sealed first reading and compare the two under the normal double-reading rules. Align them by source coordinates and keep spelling, accents and alternatives as written.
+3. Only after the second reading is frozen, find the sealed first reading through the index or the sealed file path in the handoff, and open it. Before comparing, check that the source ID, region ID and crop hashes stored in the sealed file match the current source, region and crops. If any of them does not match, do not compare. Then compare the two under the normal double-reading rules. Align them by source coordinates and keep spelling, accents and alternatives as written.
 4. Assign confidence from the evidence rules in [Confidence from evidence, not votes](#confidence-from-evidence-not-votes). A completed deferred blind reading is not capped at `tentative`: it may reach `visually_supported` when the consequential characters and boundaries are adequately visible and no substantive conflict remains. If the two readings disagree, or marks or boundaries stay uncertain, keep it `tentative` and show the alternatives. Label the result a deferred blind reading, never four-method agreement or a panel.
 
 If the later run saw the first reading, an earlier transcription or the observation text before it froze its own reading, the second reading is not blind. Record it as `not_blind`, and the result stays capped at `tentative` like a double reading in one context.
+
+The later reading counts as blind only when it ran in its own fresh context. If the later reading has no `context_id`, has the same `context_id` as the first reading, or reports `context_isolation` other than `fresh`, record it as `not_blind`, and the result stays capped at `tentative`, even if it did not see any earlier material.
+
+### Sealed file lifecycle
+
+If the sealed file is missing or corrupt when the later run looks for it, do not compare. Treat the later run's frozen reading as a new first reading, seal it, and queue another later run. After the merged comparison is recorded, remove or retire the sealed file and its index entry.
 
 ### Reading method record
 
