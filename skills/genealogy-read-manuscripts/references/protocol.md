@@ -1,6 +1,6 @@
 # Coordinator-only evidence reconciliation
 
-Contents: [keep separate records](#keep-separate-records), [carry the method record forward](#carry-the-method-record-forward), [recorded human check](#recorded-human-check), [what an agreement count means](#what-an-agreement-count-means), [mandatory sequence-reading check](#mandatory-sequence-reading-check), [confidence from evidence, not votes](#confidence-from-evidence-not-votes), [targeted rounds and admissible clues](#targeted-rounds-and-admissible-clues), [input quality and cost](#input-quality-and-cost), [runtime and technology honesty](#runtime-and-technology-honesty).
+Contents: [keep separate records](#keep-separate-records), [carry the method record forward](#carry-the-method-record-forward), [deferred blind reading](#deferred-blind-reading), [recorded human check](#recorded-human-check), [what an agreement count means](#what-an-agreement-count-means), [mandatory sequence-reading check](#mandatory-sequence-reading-check), [confidence from evidence, not votes](#confidence-from-evidence-not-votes), [targeted rounds and admissible clues](#targeted-rounds-and-admissible-clues), [input quality and cost](#input-quality-and-cost), [runtime and technology honesty](#runtime-and-technology-honesty).
 
 ## Keep separate records
 
@@ -22,7 +22,7 @@ Only normalize Unicode composition and outside whitespace when comparing literal
 
 After the reading, keep a record of how it was read next to what it says. Build one `reading_method` block from the frozen reports. Put it in the run's `finish` metadata and on each observation the reading supports; generated fact rows copy it from the observation. The block has a `methods` list with one entry for each method that ran:
 
-- `method_id`: `A`, `B`, `C` or `D` for the panel, `single` for one reading, or `blind` and `context` for the double reading in one context. Use `not_blind` instead of `blind` when a quick read already happened in the same context, so the record shows that the first reading was meant to be blind but was not.
+- `method_id`: `A`, `B`, `C` or `D` for the panel, `single` for one reading, or `blind` and `context` for the double reading in one context. Use `not_blind` instead of `blind` when a quick read already happened in the same context, so the record shows that the first reading was meant to be blind but was not. A deferred blind reading records both of its readings as `blind`, each with the `context_id` of its own run.
 - `context_isolation`: `fresh`, `shared` or `unknown`.
 - `context_id`, `model_identity` and `execution_kind`: copied from the report, including `unknown` and `host-default-unspecified`.
 - `status`: `completed`, `partial`, `abstained` or `blocked`.
@@ -41,9 +41,49 @@ reading_method: method_id=not_blind, context_isolation=shared, context_id=ctx-ex
 
 Separate methods with `;` and fields with `,`. Write each field as `name=value`. Values cannot contain `;`, `,` or `=`. Parse the line back into the block before you check or project it.
 
+## Deferred blind reading
+
+Use this route on a host that cannot open a fresh context inside a run, such as a scheduled weekly research run, when the reading can wait for a later run. A later run starts without the earlier conversation, so it can read the same crops cold. The first reading is the blind visual reading from the first run. The second reading is the cold reading from the later run.
+
+### First run
+
+1. Make one blind visual reading from the target and line crops only, with no verified context, earlier transcripts or user suggestions. Freeze it before anything else is shown.
+2. Write the frozen reading, with the source ID, page, region ID, crop hashes and its `context_id`, to a sealed file kept beside the private queue ledger when the host uses one, otherwise in a sealed location the coordinator keeps apart from the later run's inputs, and outside the case folder and outside every file the later run is given. Give the file an opaque name that does not reveal the reading.
+3. Record the opaque file name in a small index kept next to the sealed files, outside the case folder. Key each index entry by source ID, page and region ID, so the coordinator can find the right sealed file when several regions or cases have a deferred reading pending. The index holds only the keys and the file name, never the reading text. Instead of the index, the handoff to the later run may carry the sealed file path in a field that does not contain the reading.
+4. Do not write the first reading into the case, the observation, the transcription, the queue job reason or any report the later run loads. The observation may say that a deferred blind reading is pending, and it stays at most `tentative` until the second reading is compared.
+5. Finish the first job before you queue the later one. While the first job is still queued or running, `plan` creates no new job for the page and lists it under `pending`, even with `--reread-reason`.
+6. Queue the same source, page and region for a later run. The queued job names the source, page, region and crop hashes, and says that a deferred blind reading is pending. It does not include the first reading or the sealed file's contents. Plan the later job as a reread with `--reread-reason` when the page already has full detailed coverage, and also when the page has reached the attempt limit after 3 partial attempts. Without it, `plan` skips the page in both cases. The reason is shown to the later run, so keep the first reading out of it.
+
+### Later run
+
+1. Give the later run only the crops and the pending marker. Tell it not to open sealed readings, earlier transcriptions, observations or reports for the same words, and not to search the workspace for them.
+2. The later run reads the crops cold and freezes its reading to its own file.
+3. Only after the second reading is frozen, find the sealed first reading through the index or the sealed file path in the handoff, and open it. Before comparing, check that the source ID, region ID and crop hashes stored in the sealed file match the current source, region and crops. If any of them does not match, do not compare. Then compare the two under the normal double-reading rules. Align them by source coordinates and keep spelling, accents and alternatives as written.
+4. Assign confidence from the evidence rules in [Confidence from evidence, not votes](#confidence-from-evidence-not-votes). A completed deferred blind reading is not capped at `tentative`: it may reach `visually_supported` when the consequential characters and boundaries are adequately visible and no substantive conflict remains. If the two readings disagree, or marks or boundaries stay uncertain, keep it `tentative` and show the alternatives. Label the result a deferred blind reading, never four-method agreement or a panel.
+
+If the later run saw the first reading, an earlier transcription or the observation text before it froze its own reading, the second reading is not blind. Record it as `not_blind`, and the result stays capped at `tentative` like a double reading in one context.
+
+The later reading counts as blind only when it ran in its own fresh context. If the later reading has no `context_id`, has the same `context_id` as the first reading, or reports `context_isolation` other than `fresh`, record it as `not_blind`, and the result stays capped at `tentative`, even if it did not see any earlier material.
+
+### Sealed file lifecycle
+
+If the sealed file is missing or corrupt when the later run looks for it, do not compare. Treat the later run's frozen reading as a new first reading, seal it, and queue another later run. After the merged comparison is recorded, remove or retire the sealed file and its index entry.
+
+### Reading method record
+
+Record both readings as `blind`. The first keeps the `context_isolation` it actually had. The second uses `context_isolation=fresh` when the later run did not inherit the first run's conversation. Give each its own `context_id`.
+
+```text
+reading_method: method_id=blind, context_isolation=shared, context_id=ctx-example-first-run, model_identity=host-default-unspecified, execution_kind=visual_reading, status=completed; method_id=blind, context_isolation=fresh, context_id=ctx-example-later-run, model_identity=host-default-unspecified, execution_kind=visual_reading, status=completed
+```
+
+### Urgent readings
+
+The double reading in one context stays available for urgent readings, when the result is needed in the current run. It stays capped at `tentative` unless a later real panel, a recorded human check or a completed deferred blind reading raises it. Record which route was used.
+
 ## Recorded human check
 
-A fallback double reading on a host without fresh contexts is capped at `tentative`. A later real four-method panel can raise it. So can a **recorded human check**. This section defines that check. Without one (or a later panel), the `tentative` ceiling stands.
+A fallback double reading on a host without fresh contexts is capped at `tentative`. A later real four-method panel can raise it. So can a **recorded human check**, or a completed [deferred blind reading](#deferred-blind-reading). This section defines that check. Without one of these, the `tentative` ceiling stands.
 
 ### Who counts
 
@@ -77,7 +117,7 @@ Put `human_check` alongside `reading_method` in the run's `finish` metadata and 
 
 ### What it allows
 
-After a recorded human check that confirms the consequential words against the frozen crops, the reading may reach `visually_supported`. If the reviewer corrects the text, use their `confirmed_reading` and keep the check on the corrected observation. If they saw the agent's reading first, still allow `visually_supported` when they confirm from the crops, but the report must say they saw the agent reading first. Without a recorded human check or a later real panel, a fallback double reading stays at most `tentative`.
+After a recorded human check that confirms the consequential words against the frozen crops, the reading may reach `visually_supported`. If the reviewer corrects the text, use their `confirmed_reading` and keep the check on the corrected observation. If they saw the agent's reading first, still allow `visually_supported` when they confirm from the crops, but the report must say they saw the agent reading first. Without a recorded human check, a later real panel or a completed deferred blind reading, a fallback double reading stays at most `tentative`.
 
 ### Request template
 
