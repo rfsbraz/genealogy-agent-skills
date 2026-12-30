@@ -194,19 +194,20 @@ class SourceFilterChecks(unittest.TestCase):
         out = self.run_cli('sources', 'Portugal', '--place', 'Vila Exemplo', '--period', '1850').stdout
         self.assertIn('Scope:', out); self.assertIn('Search queries:', out)
         self.assertTrue(any('Vila Exemplo' in line and '1850' in line for line in out.splitlines()), out)
-        self.assertIn('do not filter', out)
+        self.assertIn('Filtered sources:', out)
+        other = self.run_cli('sources', 'Spain', '--place', 'Vila Exemplo', '--period', '1850').stdout
+        self.assertIn('do not filter', other)
         plain = self.run_cli('sources', 'Portugal').stdout
-        self.assertNotIn('do not filter', plain)
+        self.assertNotIn('do not filter', plain); self.assertNotIn('Filtered sources:', plain)
 
     def test_family_without_effect_says_so(self):
-        every = COUNTRY.plan('Portugal', family='civil')
-        self.assertTrue(any('civil' in n and 'no effect' in n for n in every['notes']), every['notes'])
-        none = COUNTRY.plan('Portugal', family='military')
-        self.assertTrue(any('military' in n and 'no effect' in n for n in none['notes']), none['notes'])
-        useful = COUNTRY.plan('Portugal', family='migration')
-        self.assertEqual(useful['sources'][0]['id'], 'PT-DIGITARQ')
-        self.assertFalse(any('no effect' in n for n in useful['notes']))
-        self.assertIn('no effect', self.run_cli('sources', 'Portugal', '--family', 'military').stdout)
+        brazil = COUNTRY.plan('Brazil', family='military')
+        self.assertTrue(any('military' in n and 'no effect' in n for n in brazil['notes']), brazil['notes'])
+        useful = COUNTRY.plan('Spain', family='migration')
+        self.assertIn('migration', useful['sources'][0]['record_families'])
+        none = COUNTRY.plan('Portugal', family='household')
+        self.assertEqual(none['sources'], [])
+        self.assertTrue(any('No structured source' in n for n in none['notes']), none['notes'])
 
     def test_unknown_country_text_shows_queries(self):
         out = self.run_cli('sources', 'Angola', '--place', 'Vila Exemplo').stdout
@@ -215,6 +216,120 @@ class SourceFilterChecks(unittest.TestCase):
     def test_help_explains_filters(self):
         out = self.run_cli('sources', '--help').stdout
         self.assertIn('not a surname', out); self.assertIn('migration', out); self.assertIn('search queries', out)
+
+
+class StructuredSourceChecks(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.sources = Path(self.tmp.name)
+        self.data = {
+            'code': 'PT',
+            'places': {
+                'Norte Exemplo': ['Norte Exemplo', 'Vila Exemplo'],
+                'Sul Exemplo': ['Sul Exemplo', 'Porto Exemplo'],
+            },
+            'sources': [
+                self.entry('PT-EX-NATIONAL', ['*'], 1911, None, 'civil', 'on_request'),
+                self.entry('PT-EX-NORTH', ['Norte Exemplo'], 1700, 1911, 'religious', 'online'),
+                self.entry('PT-EX-SOUTH', ['Sul Exemplo'], 1600, 1800, 'religious', 'browser_only'),
+            ],
+        }
+        self.save()
+        original = COUNTRY.STRUCTURED_SOURCES
+        COUNTRY.STRUCTURED_SOURCES = self.sources
+        self.addCleanup(setattr, COUNTRY, 'STRUCTURED_SOURCES', original)
+
+    @staticmethod
+    def entry(sid, places, start, end, family, access):
+        return {'id': sid, 'name': 'Synthetic register ' + sid, 'places': places,
+                'from_year': start, 'to_year': end, 'record_family': family,
+                'access': access, 'url': 'https://example.org/archive', 'note': 'Synthetic source, fixture only.'}
+
+    def save(self):
+        (self.sources / 'portugal.json').write_text(json.dumps(self.data), encoding='utf-8')
+
+    def ids(self, **filters):
+        return [s['id'] for s in COUNTRY.plan('Portugal', limit=20, **filters)['sources']]
+
+    def test_place_filter_matches_coverage_and_national_sources(self):
+        self.assertCountEqual(self.ids(place='VILA EXEMPLO, Portugal'), ['PT-EX-NORTH', 'PT-EX-NATIONAL'])
+        self.assertCountEqual(self.ids(place='Sul Exemplo'), ['PT-EX-SOUTH', 'PT-EX-NATIONAL'])
+        self.assertEqual(self.ids(place='Aldeia Inventada'), ['PT-EX-NATIONAL'])
+        self.assertEqual(self.ids(place='Exemplo'), ['PT-EX-NATIONAL'])
+        self.assertCountEqual(self.ids(place='Portugal'), ['PT-EX-NORTH', 'PT-EX-SOUTH', 'PT-EX-NATIONAL'])
+
+    def test_region_filter_finds_regional_sources_for_unlisted_village(self):
+        self.assertCountEqual(self.ids(region='Sul Exemplo'), ['PT-EX-SOUTH', 'PT-EX-NATIONAL'])
+        self.assertCountEqual(self.ids(place='Aldeia Inventada', region='Norte Exemplo'),
+                              ['PT-EX-NORTH', 'PT-EX-NATIONAL'])
+
+    def test_period_filter_uses_inclusive_overlap(self):
+        self.assertCountEqual(self.ids(period='1750'), ['PT-EX-NORTH', 'PT-EX-SOUTH'])
+        self.assertCountEqual(self.ids(period='1800-1900'), ['PT-EX-NORTH', 'PT-EX-SOUTH'])
+        self.assertCountEqual(self.ids(period='1911'), ['PT-EX-NORTH', 'PT-EX-NATIONAL'])
+        self.assertEqual(self.ids(period='1920-1950'), ['PT-EX-NATIONAL'])
+        for period in ('1950-1900', 'yesterday', '1850s'):
+            with self.subTest(period=period), self.assertRaises(ValueError):
+                COUNTRY.plan('Portugal', period=period)
+
+    def test_family_filter_excludes_other_families(self):
+        self.assertCountEqual(self.ids(family='religious'), ['PT-EX-NORTH', 'PT-EX-SOUTH'])
+        self.assertEqual(self.ids(family='parish'), self.ids(family='religious'))
+        self.assertEqual(self.ids(family='civil'), ['PT-EX-NATIONAL'])
+        self.assertEqual(self.ids(family='military'), [])
+
+    def test_combined_filters_apply_before_limit(self):
+        result = COUNTRY.plan('Portugal', place='Vila Exemplo', period='1850-1920', family='religious', limit=1)
+        self.assertEqual([s['id'] for s in result['sources']], ['PT-EX-NORTH'])
+        self.assertEqual(result['remaining_source_count'], 0)
+        result = COUNTRY.plan('Portugal', place='Sul Exemplo', limit=1)
+        self.assertEqual([s['id'] for s in result['sources']], ['PT-EX-SOUTH'])
+        self.assertEqual(result['remaining_source_count'], 1)
+
+    def test_unfiltered_and_other_countries_keep_starter_leads(self):
+        self.assertEqual(COUNTRY.plan('Portugal')['sources'][0]['id'], 'PT-DIGITARQ')
+        other = COUNTRY.plan('Spain', place='Vila Exemplo', period='19th century')
+        self.assertIn(COUNTRY.QUERY_NOTE, other['notes'])
+        self.assertEqual([s['id'] for s in other['sources']],
+                         [s['id'] for s in COUNTRY.plan('Spain')['sources']])
+
+    def test_invalid_structured_data_is_rejected(self):
+        changes = [
+            ('record_family', 'surnames'), ('access', 'unknown'), ('places', []),
+            ('places', ['Unknown area']), ('from_year', '1700'), ('from_year', True),
+            ('to_year', 1500), ('url', 'http://example.org/archive'),
+            ('id', 'PT-EX-NATIONAL'), ('extra', 'unexpected'),
+        ]
+        original = json.loads(json.dumps(self.data))
+        for field, value in changes:
+            with self.subTest(field=field, value=value):
+                self.data = json.loads(json.dumps(original))
+                self.data['sources'][1][field] = value
+                self.save()
+                self.assertTrue(COUNTRY.validate())
+        self.data = json.loads(json.dumps(original))
+        del self.data['sources'][0]['url']
+        self.save()
+        self.assertTrue(COUNTRY.validate())
+        self.data = original
+        self.data['code'] = 'ZZ'
+        self.save()
+        self.assertTrue(COUNTRY.validate())
+
+    def test_shipped_portugal_data_filters_through_front_door(self):
+        shipped = ROOT / 'skills/genealogy-origin-source-discovery/references/sources/portugal.json'
+        data = json.loads(shipped.read_text(encoding='utf-8'))
+        self.assertEqual(data['code'], 'PT')
+        result = subprocess.run([sys.executable, str(ROOT / 'genealogy.py'), 'sources', 'Portugal',
+                                 '--place', 'Funchal, Madeira', '--period', '1850', '--family', 'parish',
+                                 '--limit', '20', '--json'], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        found = json.loads(result.stdout)['sources']
+        self.assertTrue(found)
+        self.assertTrue(all(s['record_family'] == 'religious' for s in found))
+        self.assertIn('Madeira', [p for s in found for p in s['places']])
+        self.assertNotIn('Açores', [p for s in found for p in s['places']])
 
 
 if __name__ == '__main__':

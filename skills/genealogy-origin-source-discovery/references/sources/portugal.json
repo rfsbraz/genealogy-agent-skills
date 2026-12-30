@@ -1,0 +1,185 @@
+{
+  "code": "PT",
+  "places": {
+    "Portugal Continental": [
+      "Portugal Continental",
+      "Continente",
+      "Mainland Portugal",
+      "Aveiro",
+      "Beja",
+      "Braga",
+      "Bragança",
+      "Castelo Branco",
+      "Coimbra",
+      "Évora",
+      "Faro",
+      "Guarda",
+      "Leiria",
+      "Lisboa",
+      "Lisbon",
+      "Portalegre",
+      "Porto",
+      "Oporto",
+      "Santarém",
+      "Setúbal",
+      "Viana do Castelo",
+      "Vila Real",
+      "Viseu",
+      "Algarve",
+      "Alentejo",
+      "Minho"
+    ],
+    "Madeira": [
+      "Madeira",
+      "Ilha da Madeira",
+      "Madeira Island",
+      "Calheta",
+      "Câmara de Lobos",
+      "Funchal",
+      "Machico",
+      "Ponta do Sol",
+      "Porto Moniz",
+      "Porto Santo",
+      "Ribeira Brava",
+      "Santa Cruz",
+      "Santana",
+      "São Vicente"
+    ],
+    "Açores": [
+      "Açores",
+      "Azores",
+      "São Miguel",
+      "Santa Maria",
+      "Terceira",
+      "Graciosa",
+      "São Jorge",
+      "Pico",
+      "Faial",
+      "Flores",
+      "Corvo",
+      "Ponta Delgada",
+      "Angra do Heroísmo",
+      "Horta",
+      "Calheta"
+    ]
+  },
+  "sources": [
+    {
+      "id": "PT-SRC-MAINLAND-PARISH",
+      "name": "Historical parish registers of mainland Portugal",
+      "places": [
+        "Portugal Continental"
+      ],
+      "from_year": null,
+      "to_year": 1911,
+      "record_family": "religious",
+      "access": "online",
+      "url": "https://digitarq.arquivos.pt/",
+      "note": "Find the district archive and parish in Digitarq. Later parish registers are usually held by the parish or diocese."
+    },
+    {
+      "id": "PT-SRC-MADEIRA-PARISH",
+      "name": "Historical parish registers of Madeira",
+      "places": [
+        "Madeira"
+      ],
+      "from_year": null,
+      "to_year": 1911,
+      "record_family": "religious",
+      "access": "online",
+      "url": "https://abm.madeira.gov.pt/acesso-aos-documentos/arquivos/",
+      "note": "Arquivo e Biblioteca da Madeira. Records not online can be consulted in the reading room or requested."
+    },
+    {
+      "id": "PT-SRC-AZORES-PARISH",
+      "name": "Historical parish registers of the Azores",
+      "places": [
+        "Açores"
+      ],
+      "from_year": null,
+      "to_year": 1911,
+      "record_family": "religious",
+      "access": "online",
+      "url": "https://culturacores.azores.gov.pt/ig/",
+      "note": "Genealogical inventory of parish and passport records; browse by island, municipality and parish."
+    },
+    {
+      "id": "PT-SRC-MAINLAND-CIVIL-ARCHIVE",
+      "name": "Archived civil registers of mainland Portugal",
+      "places": [
+        "Portugal Continental"
+      ],
+      "from_year": 1911,
+      "to_year": null,
+      "record_family": "civil",
+      "access": "online",
+      "url": "https://digitarq.arquivos.pt/",
+      "note": "Compulsory civil registration began in 1911. Confirm which books have transferred from the registry office."
+    },
+    {
+      "id": "PT-SRC-CIVIL-CERTIFICATES",
+      "name": "IRN civil registration certificates",
+      "places": [
+        "*"
+      ],
+      "from_year": 1911,
+      "to_year": null,
+      "record_family": "civil",
+      "access": "on_request",
+      "url": "https://justica.gov.pt/Servicos/Pedir-certidao-de-nascimento",
+      "note": "Compulsory civil registration began in 1911; earlier civil entries exist for some people. Check current access and charges."
+    },
+    {
+      "id": "PT-SRC-MAINLAND-NOTARIAL",
+      "name": "Notarial records of mainland Portugal",
+      "places": [
+        "Portugal Continental"
+      ],
+      "from_year": null,
+      "to_year": null,
+      "record_family": "legal",
+      "access": "online",
+      "url": "https://digitarq.arquivos.pt/",
+      "note": "Search Digitarq for the notarial office and confirm the dates and digitisation of each book."
+    },
+    {
+      "id": "PT-SRC-AZORES-PASSPORTS",
+      "name": "Passport records of the Azores",
+      "places": [
+        "Açores"
+      ],
+      "from_year": null,
+      "to_year": null,
+      "record_family": "migration",
+      "access": "online",
+      "url": "https://culturacores.azores.gov.pt/ig/",
+      "note": "Inventory held by the regional culture directorate; check the dates for each island."
+    },
+    {
+      "id": "PT-SRC-MILITARY",
+      "name": "Arquivo Histórico Militar",
+      "places": [
+        "*"
+      ],
+      "from_year": null,
+      "to_year": null,
+      "record_family": "military",
+      "access": "online",
+      "url": "https://ahm-exercito.defesa.gov.pt/",
+      "note": "Search the military archive catalogue and confirm availability with the archive."
+    },
+    {
+      "id": "PT-SRC-PRESS",
+      "name": "Hemeroteca Digital de Lisboa",
+      "places": [
+        "*"
+      ],
+      "from_year": null,
+      "to_year": null,
+      "record_family": "press",
+      "access": "online",
+      "url": "https://hemerotecadigital.lisboa.pt/",
+      "note": "Digitised public-domain newspapers and magazines. Coverage differs by title."
+    }
+  ]
+}

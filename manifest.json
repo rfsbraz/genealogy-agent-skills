@@ -426,8 +426,8 @@
       "bytes": 300
     },
     "skills/genealogy-origin-source-discovery/SKILL.md": {
-      "sha256": "388fd9dd42ac2cb19cf3297ebc0f7fb0d07022b6f47e6d58bfa9fac55d0c51ef",
-      "bytes": 5410
+      "sha256": "7cb4a1c27b15cd76c413a7f44302c977616569fa028faa24ddbc95a3e4e449bb",
+      "bytes": 5469
     },
     "skills/genealogy-origin-source-discovery/agents/openai.yaml": {
       "sha256": "2018d814d80278cdcc0f1c5a46aee0875635402f4dbd67cc584cde58545acf12",
@@ -502,8 +502,8 @@
       "bytes": 5652
     },
     "skills/genealogy-origin-source-discovery/references/country-database.md": {
-      "sha256": "34c71653bba5fe74f52c6c7d2338b0eb47b018f0d3823ba0ef2ac3b4d4d2723e",
-      "bytes": 4754
+      "sha256": "fbf74554931349f609a15a542350813b10d60d81455c7ea52adc18616d608977",
+      "bytes": 7688
     },
     "skills/genealogy-origin-source-discovery/references/country-discovery.md": {
       "sha256": "400bca84b076d0aacd4f81be2f588486b2409b1b46a4aa8bfa54cc321fb256df",
@@ -513,9 +513,13 @@
       "sha256": "9b736b385a99cc70c4bcbbb55b054a31ffe8bd274cf878776941005f5ad4da88",
       "bytes": 2640
     },
+    "skills/genealogy-origin-source-discovery/references/sources/portugal.json": {
+      "sha256": "88b8c86c4430dae33bc7cd6e5e9ce3c9429cedd2ddade3f672de91526b2cea08",
+      "bytes": 5054
+    },
     "skills/genealogy-origin-source-discovery/scripts/country_tools.py": {
-      "sha256": "8b4f0e48ca43b38aa2359d0b6651ec35a111d623b7dcecc405671d7d4c740bec",
-      "bytes": 10981
+      "sha256": "9abdaf0ef7172ee2453c7312114f9558507bd6d2ad6cf8bfadb26410006be421",
+      "bytes": 20047
     },
     "skills/genealogy-proof-evaluation/SKILL.md": {
       "sha256": "48dfa60ce601123bc159f93afbbdb576a9d5dc730979c6d594fd00d17156a67e",
@@ -730,8 +734,8 @@
       "bytes": 7905
     },
     "tests/check_gps_countries.py": {
-      "sha256": "bbf93cbb443dc8fb6aa2fc4e0da9d472fb2bed5e0a6f39ebf527ba5b156ef08f",
-      "bytes": 13585
+      "sha256": "7c4a8c63dae5d685310cc9a0849a9eec6a3c069535a99c445ccb80c798a43652",
+      "bytes": 19953
     },
     "tests/check_helpers.py": {
       "sha256": "1150f8de923a9d2acd9410a33f29c133535006e0bee120932ca304a82ef0318b",
