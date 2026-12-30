@@ -22,7 +22,9 @@
       "Vila Real",
       "Algarve",
       "Alentejo",
-      "Minho"
+      "Minho",
+      "São Miguel",
+      "São Vicente"
     ],
     "Madeira": [
       "Madeira",
@@ -54,7 +56,8 @@
       "Ponta Delgada",
       "Angra do Heroísmo",
       "Horta",
-      "Calheta"
+      "Calheta",
+      "Santa Cruz"
     ]
   },
   "sources": [

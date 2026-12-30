@@ -224,6 +224,14 @@ def filter_structured(profile, data, place, region, period, family, limit):
             recognised = True
     if local and not recognised:
         matched = set()
+    if recognised and not matched:
+        notes.append(f'Place {place!r} and region {region!r} conflict; only nationwide sources are shown.'
+                     if place and region else
+                     f'Parts of the location {location!r} conflict; only nationwide sources are shown.')
+    elif recognised and len(matched) > 1:
+        candidates_text = ', '.join(group for group in groups if group in matched)
+        notes.append(f'Warning: place {location!r} is ambiguous between regions: {candidates_text}. '
+                     'Sources for all of these regions are included; pass --region to choose one.')
     if local and not recognised:
         notes.append(f'Place {location!r} is not listed in the {profile["name"]} coverage data; only nationwide sources are shown. '
                      'Pass a known --region, or add it to --place after a comma, to include regional sources.')

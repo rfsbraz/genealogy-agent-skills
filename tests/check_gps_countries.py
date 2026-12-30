@@ -342,6 +342,79 @@ class StructuredSourceChecks(unittest.TestCase):
         self.assertNotIn('Açores', [p for s in found for p in s['places']])
 
 
+class ShippedLocationChecks(unittest.TestCase):
+    def setUp(self):
+        original = COUNTRY.STRUCTURED_SOURCES
+        COUNTRY.STRUCTURED_SOURCES = ROOT / 'skills/genealogy-origin-source-discovery/references/sources'
+        self.addCleanup(setattr, COUNTRY, 'STRUCTURED_SOURCES', original)
+
+    def parish(self, **filters):
+        return COUNTRY.plan('Portugal', period='1850', family='religious', limit=20, **filters)
+
+    @staticmethod
+    def ids(result):
+        return [s['id'] for s in result['sources']]
+
+    def test_given_region_resolves_ambiguous_place(self):
+        cases = [
+            ('Santa Cruz', 'Açores', 'PT-SRC-AZORES-PARISH'),
+            ('Santa Cruz', 'Madeira', 'PT-SRC-MADEIRA-PARISH'),
+            ('São Miguel', 'Açores', 'PT-SRC-AZORES-PARISH'),
+            ('São Miguel', 'Portugal Continental', 'PT-SRC-MAINLAND-PARISH'),
+            ('São Vicente', 'Madeira', 'PT-SRC-MADEIRA-PARISH'),
+            ('São Vicente', 'Portugal Continental', 'PT-SRC-MAINLAND-PARISH'),
+        ]
+        for place, region, expected in cases:
+            with self.subTest(place=place, region=region):
+                result = self.parish(place=place, region=region)
+                self.assertEqual(self.ids(result), [expected])
+                self.assertFalse(any('ambiguous' in n or 'conflict' in n for n in result['notes']), result['notes'])
+                inline = self.parish(place=place + ', ' + region)
+                self.assertEqual(self.ids(inline), [expected])
+                self.assertFalse(any('ambiguous' in n for n in inline['notes']), inline['notes'])
+
+    def test_ambiguous_place_without_region_warns_and_keeps_all_candidates(self):
+        cases = [
+            ('Santa Cruz', ['Madeira', 'Açores'], ['PT-SRC-MADEIRA-PARISH', 'PT-SRC-AZORES-PARISH']),
+            ('São Miguel', ['Portugal Continental', 'Açores'], ['PT-SRC-MAINLAND-PARISH', 'PT-SRC-AZORES-PARISH']),
+            ('São Vicente', ['Portugal Continental', 'Madeira'], ['PT-SRC-MAINLAND-PARISH', 'PT-SRC-MADEIRA-PARISH']),
+        ]
+        for place, regions, expected in cases:
+            with self.subTest(place=place):
+                result = self.parish(place=place)
+                self.assertCountEqual(self.ids(result), expected)
+                warnings = [n for n in result['notes'] if 'ambiguous' in n]
+                self.assertEqual(len(warnings), 1, result['notes'])
+                for region in regions:
+                    self.assertIn(region, warnings[0])
+        out = subprocess.run([sys.executable, str(ROOT / 'genealogy.py'), 'sources', 'Portugal',
+                              '--place', 'Santa Cruz'], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn('ambiguous', out.stdout)
+        self.assertIn('Madeira', out.stdout)
+        self.assertIn('Açores', out.stdout)
+        unique = self.parish(place='Funchal')
+        self.assertFalse(any('ambiguous' in n for n in unique['notes']), unique['notes'])
+
+    def test_conflicting_place_and_region_explain_result(self):
+        result = COUNTRY.plan('Portugal', place='Madeira', region='Açores', period='1911', family='civil', limit=20)
+        self.assertTrue(result['sources'])
+        self.assertTrue(all(s['places'] == ['*'] for s in result['sources']))
+        notes = [n for n in result['notes'] if 'conflict' in n]
+        self.assertEqual(len(notes), 1, result['notes'])
+        self.assertNotIn('\n', notes[0])
+        self.assertIn('Madeira', notes[0])
+        self.assertIn('Açores', notes[0])
+        self.assertIn('nationwide', notes[0])
+
+    def test_accent_folding_matches_unaccented_and_accented_places(self):
+        plain = self.parish(place='Acores')
+        accented = self.parish(place='Açores')
+        self.assertEqual(self.ids(accented), ['PT-SRC-AZORES-PARISH'])
+        self.assertEqual(self.ids(plain), self.ids(accented))
+        self.assertEqual(self.ids(self.parish(region='Acores')), self.ids(accented))
+
+
 class ShippedCivilChecks(unittest.TestCase):
     def test_civil_sources_include_early_registration(self):
         result = COUNTRY.plan('Portugal', period='1900', family='civil', limit=20)
