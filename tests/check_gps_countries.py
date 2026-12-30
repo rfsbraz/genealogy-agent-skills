@@ -264,6 +264,16 @@ class StructuredSourceChecks(unittest.TestCase):
         self.assertCountEqual(self.ids(place='Aldeia Inventada', region='Norte Exemplo'),
                               ['PT-EX-NORTH', 'PT-EX-NATIONAL'])
 
+    def test_region_disambiguates_shared_locality(self):
+        self.data['places']['Norte Exemplo'].append('Aldeia Partilhada')
+        self.data['places']['Sul Exemplo'].append('Aldeia Partilhada')
+        self.save()
+        south = ['PT-EX-SOUTH', 'PT-EX-NATIONAL']
+        self.assertCountEqual(self.ids(place='Aldeia Partilhada', region='Sul Exemplo'), south)
+        self.assertCountEqual(self.ids(place='Aldeia Partilhada, Sul Exemplo'), south)
+        self.assertEqual(self.ids(place='Vila Exemplo', region='Sul Exemplo'), ['PT-EX-NATIONAL'])
+        self.assertCountEqual(self.ids(place='Aldeia Inventada, Sul Exemplo'), south)
+
     def test_period_filter_uses_inclusive_overlap(self):
         self.assertCountEqual(self.ids(period='1750'), ['PT-EX-NORTH', 'PT-EX-SOUTH'])
         self.assertCountEqual(self.ids(period='1800-1900'), ['PT-EX-NORTH', 'PT-EX-SOUTH'])
@@ -330,6 +340,13 @@ class StructuredSourceChecks(unittest.TestCase):
         self.assertTrue(all(s['record_family'] == 'religious' for s in found))
         self.assertIn('Madeira', [p for s in found for p in s['places']])
         self.assertNotIn('Açores', [p for s in found for p in s['places']])
+
+
+class ShippedCivilChecks(unittest.TestCase):
+    def test_civil_sources_include_early_registration(self):
+        result = COUNTRY.plan('Portugal', period='1900', family='civil', limit=20)
+        self.assertTrue(result['sources'])
+        self.assertTrue(all(s['record_family'] == 'civil' for s in result['sources']))
 
 
 if __name__ == '__main__':

@@ -215,13 +215,22 @@ def filter_structured(profile, data, place, region, period, family, limit):
     parts = [place_key(p) for p in re.split(r'[,;]', location) if p.strip()]
     local = [p for p in parts if p not in country_names]
     groups = {group: {place_key(n) for n in [group, *names]} for group, names in data['places'].items()}
-    if local and not any(p in names for p in local for names in groups.values()):
+    matched = set(groups)
+    recognised = False
+    for part in local:
+        candidates = {group for group, names in groups.items() if part in names}
+        if candidates:
+            matched &= candidates
+            recognised = True
+    if local and not recognised:
+        matched = set()
+    if local and not recognised:
         notes.append(f'Place {location!r} is not listed in the {profile["name"]} coverage data; only nationwide sources are shown. '
                      'Pass a known --region, or add it to --place after a comma, to include regional sources.')
     for source in data['sources']:
         covered = source['places']
         if location and '*' not in covered and local:
-            if not any(p in groups[group] for group in covered for p in local):
+            if not matched.intersection(covered):
                 continue
         if requested:
             start, end = requested
@@ -233,7 +242,8 @@ def filter_structured(profile, data, place, region, period, family, limit):
         entries.append(dict(source, coverage_status='not_assessed_for_person'))
     if location:
         entries.sort(key=lambda s: '*' in s['places'])
-    notes.insert(0, f'Filtered sources: {len(entries)} matching entries in the {profile["name"]} coverage data.')
+    count = '1 matching entry' if len(entries) == 1 else f'{len(entries)} matching entries'
+    notes.insert(0, f'Filtered sources: {count} in the {profile["name"]} coverage data.')
     if not entries:
         notes.append('No structured source matches these filters. This does not mean that no records exist; continue discovery.')
     chosen = entries[:limit]

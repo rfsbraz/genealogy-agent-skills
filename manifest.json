@@ -502,8 +502,8 @@
       "bytes": 5652
     },
     "skills/genealogy-origin-source-discovery/references/country-database.md": {
-      "sha256": "038ca27f92999e248f27cd350b6de968bd0b82fb6b925e6d0bc9a1819ce45502",
-      "bytes": 7690
+      "sha256": "9bfc166cfc38e0b3f645d3ef741cc67dfd3b1bd4125a5a89742cd0d16124d982",
+      "bytes": 7837
     },
     "skills/genealogy-origin-source-discovery/references/country-discovery.md": {
       "sha256": "400bca84b076d0aacd4f81be2f588486b2409b1b46a4aa8bfa54cc321fb256df",
@@ -514,12 +514,12 @@
       "bytes": 2640
     },
     "skills/genealogy-origin-source-discovery/references/sources/portugal.json": {
-      "sha256": "aac508d5a61ff6ca5f67a5fb2695116155fb78edeb8dcbf3a91758ab548577f9",
-      "bytes": 4930
+      "sha256": "b9c6aedd9ae2ed0dfb45616b8a2738679833d41b6df00606722f0633a9ca49af",
+      "bytes": 4943
     },
     "skills/genealogy-origin-source-discovery/scripts/country_tools.py": {
-      "sha256": "9074ffdf1dd435370bdd1aeb278608a4bb35e90a77ce0c492d17054b72b9a82c",
-      "bytes": 20052
+      "sha256": "45f3d58d81c2996d48bda9872b2f47b0fb2571cbc3af278607915b4f6acc33b6",
+      "bytes": 20338
     },
     "skills/genealogy-proof-evaluation/SKILL.md": {
       "sha256": "48dfa60ce601123bc159f93afbbdb576a9d5dc730979c6d594fd00d17156a67e",
@@ -734,8 +734,8 @@
       "bytes": 7905
     },
     "tests/check_gps_countries.py": {
-      "sha256": "7c4a8c63dae5d685310cc9a0849a9eec6a3c069535a99c445ccb80c798a43652",
-      "bytes": 19953
+      "sha256": "c70e9a5b26c8d8f864569f75f0667c44c8f76d40beb0977dd3552d64b18df2c7",
+      "bytes": 20914
     },
     "tests/check_helpers.py": {
       "sha256": "1150f8de923a9d2acd9410a33f29c133535006e0bee120932ca304a82ef0318b",

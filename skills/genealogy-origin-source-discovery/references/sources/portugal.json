@@ -103,12 +103,12 @@
       "places": [
         "Portugal Continental"
       ],
-      "from_year": 1911,
+      "from_year": 1832,
       "to_year": null,
       "record_family": "civil",
       "access": "online",
       "url": "https://digitarq.arquivos.pt/",
-      "note": "Compulsory civil registration began in 1911. Confirm which books have transferred from the registry office."
+      "note": "Civil registration was attempted from 1832 and became compulsory in 1911. Confirm which books have transferred from the registry office."
     },
     {
       "id": "PT-SRC-CIVIL-CERTIFICATES",
@@ -116,12 +116,12 @@
       "places": [
         "*"
       ],
-      "from_year": 1911,
+      "from_year": 1832,
       "to_year": null,
       "record_family": "civil",
       "access": "on_request",
       "url": "https://justica.gov.pt/Servicos/Pedir-certidao-de-nascimento",
-      "note": "Compulsory civil registration began in 1911; earlier civil entries exist for some people. Check current access and charges."
+      "note": "Civil registration was attempted from 1832 and became compulsory in 1911. Check current access and charges."
     },
     {
       "id": "PT-SRC-MAINLAND-NOTARIAL",
