@@ -58,6 +58,7 @@ An arrival document names a previously unknown village. Reopen locality discover
 - [country-profile-template.json](assets/country-profile-template.json)
 
 - [country-database.md](references/country-database.md)
+- [Portugal source data](references/sources/portugal.json)
 - [country index](assets/countries/index.json)
 - [country schema](assets/country.schema.json)
 - [country_tools.py](scripts/country_tools.py)
