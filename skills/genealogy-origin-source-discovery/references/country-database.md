@@ -19,7 +19,7 @@ Use `assets/countries/index.json` to find a country profile. Each profile is ind
 
 Portugal is the first country with structured coverage data, in `references/sources/portugal.json`. With no filter, `show` still lists the country profile's starter sources. With any of `--place`, `--region`, `--period` or `--family`, it returns only entries that satisfy every given filter, then applies `--limit`. Regional entries come before nationwide ones.
 
-- `--place` and `--region` match areas and the names listed for them, ignoring case and accents. Matching uses whole comma-separated parts, so `Vila Exemplo, Madeira` includes Madeira sources when the village itself is not listed. An area recognised in either option adds that area's sources. Nationwide sources (`"*"`) match every place. A location that names only the country returns all of its areas. If no part of the location is recognised, only nationwide sources are returned and the output says so.
+- `--place` and `--region` match coverage keys and the names listed for them, ignoring case and accents. Matching uses whole comma-separated parts, so `Vila Exemplo, Madeira` includes Madeira sources when the village itself is not listed. Either option can identify a covered location. Nationwide sources (`"*"`) match every place. A location that names only the country returns all of its sources. If no part of the location is recognised, only nationwide sources are returned and the output says so.
 - `--period` is a year or an inclusive range, such as `1873` or `1840-1870`. An entry matches when its years overlap that range. A null boundary means the start or end is open or unknown, and that boundary does not exclude the entry.
 - `--family` matches the entry's record family.
 
@@ -29,7 +29,7 @@ Each entry gives its coverage, one record family, an access type (`online`, `bro
 
 1. Make sure the country has a profile in `assets/countries/index.json`.
 2. Copy `references/sources/portugal.json` to `references/sources/<country>.json`, using the lowercase country name, and replace its contents. Set `code` to the country profile's two-letter code. Only one file per country is allowed.
-3. In the top-level `places` object, list each area and the district, island, municipality and alternate names that should find it. In each source, list one or more of those areas, or `["*"]` for nationwide coverage.
+3. In the top-level `places` object, list each coverage key and the district, island, municipality and alternate names that should find it. In each source, list one or more of those keys, or `["*"]` for nationwide coverage.
 4. Use coverage checked against the custodian's pages. Give each entry a unique ID starting with the country code and a hyphen, integer years or `null`, a record family and access type from the lists above, an HTTPS portal link and a short `note`. Keep all nine entry fields. Do not include personal or case data.
 5. Link the new file from this reference, add a test for it to `tests/check_gps_countries.py`, and run `python scripts/country_tools.py validate` from the skill folder and `python scripts/build_manifest.py` from the repository root.
 

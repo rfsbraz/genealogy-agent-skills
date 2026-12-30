@@ -121,11 +121,11 @@ def structured_errors(data, codes):
     errors = []
     places = data['places']
     if not isinstance(places, dict):
-        return ['places must map each area to a list of names']
-    for area, names in places.items():
-        if not nonempty(area) or area == '*' or not isinstance(names, list) or not names or not all(
+        return ['places must map each group to a list of names']
+    for group, names in places.items():
+        if not nonempty(group) or group == '*' or not isinstance(names, list) or not names or not all(
                 nonempty(n) and n != '*' for n in names):
-            errors.append(f'{code}: invalid place names for {area!r}')
+            errors.append(f'{code}: invalid place names for {group!r}')
     sources = data['sources']
     if not isinstance(sources, list) or not sources:
         return errors + [f'{code}: sources must be a non-empty list']
@@ -151,7 +151,7 @@ def structured_errors(data, codes):
         covered = source['places']
         if not isinstance(covered, list) or not covered or not all(
                 isinstance(p, str) and (p == '*' or p in places) for p in covered):
-            errors.append(f'{where}: places must be "*" or areas listed in the country places')
+            errors.append(f'{where}: places must be "*" or keys of the country places')
         elif '*' in covered and len(covered) > 1:
             errors.append(f'{where}: "*" cannot be combined with other places')
         years = [source['from_year'], source['to_year']]
@@ -214,14 +214,14 @@ def filter_structured(profile, data, place, region, period, family, limit):
     location = ', '.join(v for v in (place, region) if v)
     parts = [place_key(p) for p in re.split(r'[,;]', location) if p.strip()]
     local = [p for p in parts if p not in country_names]
-    areas = {area: {place_key(n) for n in [area, *names]} for area, names in data['places'].items()}
-    if local and not any(p in names for p in local for names in areas.values()):
+    groups = {group: {place_key(n) for n in [group, *names]} for group, names in data['places'].items()}
+    if local and not any(p in names for p in local for names in groups.values()):
         notes.append(f'Place {location!r} is not listed in the {profile["name"]} coverage data; only nationwide sources are shown. '
                      'Pass a known --region, or add it to --place after a comma, to include regional sources.')
     for source in data['sources']:
         covered = source['places']
         if location and '*' not in covered and local:
-            if not any(p in areas[area] for area in covered for p in local):
+            if not any(p in groups[group] for group in covered for p in local):
                 continue
         if requested:
             start, end = requested
